@@ -5,6 +5,28 @@
     <meta charset="UTF-8">
     <title>Untitled</title>
     <link rel="stylesheet" href="./style.css">
+    <style>
+      /* ===== MODUL YOUTUBE ===== */
+      .yt-card{padding:14px;color:var(--text)}
+      .yt-head b{font-size:16px}
+      .yt-head span{display:block;font-size:12px;opacity:.7}
+      .yt-search{display:flex;gap:8px;margin:10px 0}
+      .yt-search input{flex:1;min-width:0;padding:9px 12px;border-radius:20px;border:1.5px solid var(--edge);background:var(--glass2);color:var(--text);font-size:14px;outline:0}
+      .yt-search input::placeholder{color:var(--text2)}
+      .yt-search button,.yt-sharebtn{padding:9px 16px;border:0;border-radius:20px;background:linear-gradient(90deg,var(--accent2),var(--accent));color:#fff;font-weight:700;cursor:pointer;text-shadow:none}
+      .yt-list{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+      .yt-item{flex:0 0 150px;cursor:pointer}
+      .yt-item img{width:150px;height:90px;object-fit:cover;border-radius:8px;background:#000}
+      .yt-item p{margin:4px 0 0;font-size:12px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+      .yt-modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:9999}
+      .yt-modal[hidden]{display:none}
+      .yt-box{width:94%;max-width:640px;position:relative}
+      .yt-box iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}
+      #yt-close{position:absolute;top:-38px;right:0;background:none;border:0;color:#fff;font-size:22px;cursor:pointer}
+      .yt-sharebtn{margin-top:10px;width:100%}
+      .yt-post{position:relative;padding-top:56.25%;margin-top:8px}
+      .yt-post iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px}
+    </style>
 
   </head>
     
@@ -85,6 +107,17 @@
         <button>🖼️ Foto</button><button>🎥 Video</button><button>✏️ Kata-kata</button>
       </div>
     </section>
+
+    <!-- ===== KAD YOUTUBE ===== -->
+    <section class="glass yt-card" id="yt-card">
+      <div class="yt-head"><b>▶️ YouTube</b><span>Tonton video YouTube kegemaran anda di sini.</span></div>
+      <div class="yt-search">
+        <input id="yt-input" type="text" placeholder="Cari video atau tampal pautan YouTube...">
+        <button type="button" id="yt-go">Cari</button>
+      </div>
+      <div id="yt-list" class="yt-list"></div>
+    </section>
+
 
     <article class="glass post">
       <header>
@@ -194,10 +227,97 @@
   <div class="pf-toast" id="pfToast" role="status"></div>
 </div>
 
+<!-- ===== PEMAIN YOUTUBE (POPUP) ===== -->
+<div id="yt-modal" class="yt-modal" hidden>
+  <div class="yt-box">
+    <button type="button" id="yt-close" aria-label="Tutup">✕</button>
+    <iframe id="yt-frame" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+    <button type="button" id="yt-share" class="yt-sharebtn">Kongsi ke MyChat</button>
+  </div>
+</div>
 
 <div id="toast" role="status"></div>
 <audio id="rp" hidden></audio>
-    <script  src="./script.js"></script>
+<script>
+/* ===== MODUL YOUTUBE ===== */
+// API key percuma: console.cloud.google.com > YouTube Data API v3. Tanpa key, hanya pautan boleh dimainkan.
+const YT_API_KEY = "";
+// Tukar ID video di sini (ID ialah 11 aksara selepas v= dalam pautan)
+const YT_DEFAULT = [
+  { id: "dQw4w9WgXcQ", title: "Contoh video 1" },
+  { id: "9bZkp7q19f0", title: "Contoh video 2" }
+];
+(function () {
+  const $ = id => document.getElementById(id);
+  let currentId = null;
+
+  function ytId(text) {
+    const m = text.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
+    return m ? m[1] : null;
+  }
+  function renderList(items) {
+    $("yt-list").innerHTML = items.map(v =>
+      '<div class="yt-item" data-id="' + v.id + '"><img src="https://i.ytimg.com/vi/' + v.id +
+      '/mqdefault.jpg" alt=""><p>' + String(v.title).replace(/</g, "&lt;") + '</p></div>').join("");
+  }
+  function openPlayer(id) {
+    currentId = id;
+    $("yt-frame").src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0";
+    $("yt-modal").hidden = false;
+  }
+  function closePlayer() { $("yt-frame").src = ""; $("yt-modal").hidden = true; }
+
+  async function search() {
+    const q = $("yt-input").value.trim();
+    if (!q) return renderList(YT_DEFAULT);
+    const id = ytId(q);
+    if (id) return openPlayer(id);
+    if (!YT_API_KEY) return alert("Letak YT_API_KEY untuk carian, atau tampal pautan YouTube.");
+    try {
+      const r = await fetch("https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=10&q=" +
+        encodeURIComponent(q) + "&key=" + YT_API_KEY);
+      const d = await r.json();
+      renderList(d.items.map(i => ({ id: i.id.videoId, title: i.snippet.title })));
+    } catch (e) { alert("Carian gagal. Cuba lagi."); }
+  }
+
+  // Kongsi video sebagai post di suapan (guna fungsi MyChatShareYT dalam script.js)
+  function shareToMyChat(id) {
+    if (typeof window.MyChatShareYT === "function") window.MyChatShareYT(id);
+    else alert("Tambah kod MyChatShareYT dalam script.js dahulu.");
+    closePlayer();
+  }
+
+  $("yt-go").onclick = search;
+  $("yt-input").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); search(); } });
+  $("yt-list").onclick = e => { const el = e.target.closest(".yt-item"); if (el) openPlayer(el.dataset.id); };
+  $("yt-close").onclick = closePlayer;
+  $("yt-modal").onclick = e => { if (e.target.id === "yt-modal") closePlayer(); };
+  $("yt-share").onclick = () => shareToMyChat(currentId);
+  renderList(YT_DEFAULT);
+})();
+</script>
+
+    <script>
+/* Pemuat script.js: memasang sokongan YouTube secara automatik tanpa ubah fail script.js */
+(function(){
+  function normal(){var s=document.createElement("script");s.src="./script.js";document.body.appendChild(s);}
+  fetch("./script.js",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(t){
+    var P=[
+      ["typeof m===\"string\"?scene[m]:m.t===\"v\"?".replace(/"/g,"'"),
+       "typeof m==='string'?scene[m]:m.t==='y'?`<div class=\"yt-post\"><iframe src=\"https://www.youtube-nocookie.com/embed/${m.id}\" allowfullscreen></iframe></div>`:m.t==='v'?"],
+      ["media:typeof p.media==='object'?null:p.media",
+       "media:(p.media&&p.media.t==='y')?p.media:typeof p.media==='object'?null:p.media"],
+      ["function draw(){const h=view==='home';",
+       "function draw(){const h=view==='home';const yt=document.getElementById('yt-card');if(yt)yt.style.display=h?'':'none';"],
+      ["const acts=$$('.actions button')",
+       "window.MyChatShareYT=id=>{S.posts.unshift({id:++nid+Date.now(),name:'Saya',av:'😎',when:'Baru sahaja',msg:'',media:{t:'y',id},likes:0,dis:0,shares:0,comments:[],mine:1});go('home');toast('Video dikongsi!')};\nconst acts=$$('.actions button')"]
+    ];
+    P.forEach(function(p){if(t.indexOf(p[0])<0)console.warn("YouTube patch tidak padan:",p[0]);else t=t.replace(p[0],function(){return p[1];});});
+    var s=document.createElement("script");s.textContent=t;document.body.appendChild(s);
+  }).catch(normal);
+})();
+</script>
 
   </body>
   
