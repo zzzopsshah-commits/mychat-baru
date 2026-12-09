@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    <link rel="stylesheet" href="./style.css">
+
+  </head>
+    
+  <body>
+  <!-- ===== SKRIN LOG MASUK ===== -->
+<div id="auth">
+ <div class="acard">
+  <button class="alk ahide" id="aBack">‹ Kembali</button>
+  <img class="alogo" src="logo.png" alt="MyChat">
+
+  <!-- Skrin 1: Hello -->
+  <section id="aWelcome">
+   <h1>Hello! 👋</h1>
+   <p class="asub">Selamat datang ke MyChat<br>Log masuk untuk meneruskan</p>
+   <button class="abtn g" id="aIn"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></svg>SIGN IN</button>
+   <button class="abtn" id="aUp"><svg width="28" height="26" viewBox="0 0 28 24" fill="#fff"><circle cx="10" cy="7" r="5"/><path d="M1 22c0-5 4-8 9-8s9 3 9 8z"/><path d="M22 7v8M18 11h8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>SIGN UP</button>
+  </section>
+
+  <!-- Skrin 2: Log masuk / Daftar -->
+  <section id="aFormWrap" class="ahide">
+   <div class="aheart">♡</div>
+   <form id="aForm" novalidate>
+    <label class="afield" id="aFName"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="8" r="5"/><path d="M2 22c0-6 4-9 10-9s10 3 10 9z"/></svg></i><input id="aName" placeholder="Nama" autocomplete="name"></label>
+    <label class="afield"><i><svg width="24" height="20" viewBox="0 0 24 20" fill="#fff"><path d="M1 3a2 2 0 0 1 2-2h18a2 2 0 0 1 2 2v1l-11 7L1 4z"/><path d="M1 7l11 7 11-7v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z"/></svg></i><input id="aEmail" type="email" placeholder="example@mail.com" autocomplete="email"></label>
+    <label class="afield"><i><svg width="20" height="24" viewBox="0 0 20 24" fill="#fff"><path d="M5 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="#fff" stroke-width="2.4"/><rect x="1" y="10" width="18" height="13" rx="3"/><circle cx="10" cy="16" r="2" fill="#2b9ad8"/></svg></i><input id="aPass" type="password" placeholder="Kata laluan" autocomplete="current-password"><button type="button" class="aeye" id="aEye" aria-label="Tunjuk kata laluan"><svg width="28" height="26" viewBox="0 0 24 22" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M1 11s4-7 11-7 11 7 11 7-4 7-11 7S1 11 1 11z"/><circle cx="12" cy="11" r="3.5"/><path id="aSlash" d="M3 2l18 18" stroke-width="2.6"/></svg></button></label>
+    <div id="aMsg" role="alert"></div>
+    <button class="abtn g" id="aSubmit" type="submit" style="margin-top:6px">SIGN IN</button>
+   </form>
+   <div id="aExtra">
+    <button class="alk alink" id="aForgot">Lupa kata laluan?</button>
+    <div class="aor">atau</div>
+    <button class="abtn sm" id="aGoogle"><svg width="26" height="26" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.7 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.5-4.7 7.2l7.6 5.9c4.4-4.1 6.9-10.2 6.9-17.6z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C1 16.4 0 20.1 0 24s1 7.6 2.6 10.8z"/><path fill="#34A853" d="M24 48c6.2 0 11.5-2 15.3-5.6l-7.6-5.9c-2.1 1.4-4.8 2.3-7.7 2.3-6.3 0-11.7-4.1-13.6-9.9l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>SIGN IN WITH GOOGLE</button>
+   </div>
+   <p class="alink" id="aAlt">Belum ada akaun? <button class="alk ay" id="aToggle" type="button">Daftar sekarang</button></p>
+  </section>
+ </div>
+</div>
+
+<!-- ===== APP MYCHAT ===== -->
+<div class="wrap">
+  <header class="glass">
+    <img class="logo-img" alt="MyChat" src="logo.png">
+    <div class="brand"><p>Connect • Share • Chat</p></div>
+    <label class="search">🔍<input type="search" placeholder="Cari di MyChat…" aria-label="Cari di MyChat"></label>
+    <button class="icon-btn" aria-label="Notifikasi">🔔<span class="badge" hidden>0</span></button>
+    <button class="icon-btn" aria-label="Menu">☰</button>
+  </header>
+
+  <aside class="left">
+    <nav class="glass side">
+      <a href="#" class="on"><span class="i">🏠</span>Home</a>
+      <a href="#"><span class="i">👥</span>Friends</a>
+      <a href="#"><span class="i">💬</span>Chat<span class="b">3</span></a>
+      <a href="#"><span class="i">🔔</span>Notifikasi<span class="b">2</span></a>
+      <a href="#"><span class="i">⭐</span>Premium</a>
+      <a href="#"><span class="i">⚙️</span>Tetapan</a>
+      <a href="#"><span class="i">❓</span>Bantuan</a>
+      <a href="#"><span class="i">📻</span>Radio</a>
+      <a href="#" data-open-profil><span class="i">👤</span>Profil</a>
+      <button class="logout">⇥ Keluar</button>
+    </nav>
+    <div class="glass premium">
+      <div class="gem">💎</div>
+      <h3>MyChat Premium</h3>
+      <p>Nikmati pengalaman lebih hebat!</p>
+      <button class="btn">Upgrade Sekarang ›</button>
+    </div>
+  </aside>
+
+  <main>
+    <section class="glass composer">
+      <div class="row">
+        <div class="avatar">😎</div>
+        <div><h2>Apa cerita hari ini?</h2><input id="cmp" class="cmp" placeholder="Kongsi sesuatu dengan kawan..." aria-label="Tulis hantaran"></div>
+        <div class="smile">😊</div>
+      </div>
+      <div class="actions">
+        <button>🖼️ Foto</button><button>🎥 Video</button><button>✏️ Kata-kata</button>
+      </div>
+    </section>
+
+    <article class="glass post">
+      <header>
+        <div class="avatar sm">🧕</div>
+        <div><div class="who">Siti Nur Aisyah <span style="color:#2f7bff">✔</span></div><div class="when">5 minit lalu • 🌐</div></div>
+        <span class="more">•••</span>
+      </header>
+      <p class="msg">Selamat datang ke MyChat!<br>Tempat kita berkongsi cerita dan berkenalan 😊</p>
+      <div class="scene" role="img" aria-label="Rumah kayu di tepi tasik dan gunung"><div class="mtn"></div><div class="house"></div><div class="flowers"></div></div>
+      <div class="stats">👍❤️ <b>128</b><span class="r">45 Komen · 12 Kongsi ↗</span></div>
+      <div class="react"><button>👍 Suka</button><button>👎 Tak Suka</button><button>💬 Komen</button><button>↗ Kongsi</button></div>
+    </article>
+
+    <article class="glass post second">
+      <header>
+        <div class="avatar sm">😎</div>
+        <div><div class="who">Shahril Izwan</div><div class="when">10 minit lalu • 🌐</div></div>
+        <span class="more">•••</span>
+      </header>
+      <p class="msg">Jom berkawan di MyChat 👍</p>
+      <div class="scene"><div class="skyline"><i style="height:50px"></i><i style="height:90px"></i><i style="height:95px"></i><i style="height:60px"></i></div></div>
+      <div class="react"><button>👍 Suka</button><button>👎 Tak Suka</button><button>💬 Komen</button><button>↗ Kongsi</button></div>
+    </article>
+  </main>
+
+  <aside class="right">
+    <section class="glass panel">
+      <h3>👑 Pengguna Popular</h3>
+      <div class="empty">Belum ada pengguna popular.</div>
+    </section>
+    <section class="glass panel">
+      <h3>🔥 Trend Hari Ini</h3>
+      <div class="empty">Belum ada trend hari ini.</div>
+    </section>
+  </aside>
+</div>
+
+<nav class="glass bottom" aria-label="Navigasi utama">
+  <a href="#" class="on"><span>🏠</span>Home</a>
+  <a href="#"><span>👥</span>Friends</a>
+  <button class="plus" aria-label="Hantaran baharu">+</button>
+  <a href="#"><span>💬</span>Chat</a>
+  <a href="#" data-open-profil><span>👤</span>Profil</a>
+</nav>
+
+<!-- ===== SKRIN PROFIL SAYA ===== -->
+<div id="pgProfil" aria-hidden="true">
+  <div class="pf-bar">
+    <button type="button" class="pf-icon" id="pfBack" aria-label="Kembali">‹</button>
+    <img class="pf-logo" alt="MyChat" src="logo.png">
+    <span class="pf-icon" style="visibility:hidden">⋮</span>
+  </div>
+  <form class="pf-panel" id="pfForm" novalidate>
+    <div class="pf-uploads">
+      <div class="pf-ava-box">
+        <h3>📷 Gambar Profil</h3>
+        <div class="pf-ava" id="pfAva"><svg viewBox="0 0 100 100"><circle cx="50" cy="36" r="17" fill="#0b3a8c"/><path d="M14 100c0-26 16-38 36-38s36 12 36 38z" fill="#0b3a8c"/></svg></div>
+        <button type="button" class="pf-btn" id="pfBtnAva">📷 Muat Naik Gambar</button>
+        <input type="file" id="pfFileAva" accept="image/jpeg,image/png" hidden>
+      </div>
+      <div>
+        <h3>🖼️ Gambar Latar Profil</h3>
+        <div class="pf-drop" id="pfDrop" tabindex="0" role="button">
+          <div id="pfDropTxt"><div style="font-size:42px">🖼️</div><b>Muat naik gambar latar anda</b><small>(JPG, PNG, maksimum 5MB)</small></div>
+        </div>
+        <div class="pf-c"><button type="button" class="pf-btn" id="pfBtnBg">🖼️ Pilih Gambar</button></div>
+        <input type="file" id="pfFileBg" accept="image/jpeg,image/png" hidden>
+      </div>
+    </div>
+
+    <div class="pf-form">
+      <div class="pf-row"><label for="pfNama">👤 Nama Penuh <i>*</i></label><input type="text" id="pfNama" placeholder="Masukkan nama penuh anda"></div>
+      <div class="pf-err" id="pfErrNama">Nama penuh diperlukan.</div>
+      <div class="pf-row"><label for="pfUser">@ Nama Pengguna <i>*</i></label><input type="text" id="pfUser" placeholder="Contoh: mychat123" autocapitalize="none"></div>
+      <div class="pf-err" id="pfErrUser">Guna huruf kecil, nombor, _ atau . (3-20 aksara).</div>
+      <div class="pf-row"><label for="pfBio">📄 Biografi / Tentang Saya</label><textarea id="pfBio" maxlength="300" placeholder="Ceritakan sedikit tentang diri anda..."></textarea></div>
+      <div class="pf-row"><label>⚥ Jantina</label>
+        <div class="pf-radios">
+          <label><input type="radio" name="pfJantina" value="Lelaki"> Lelaki</label>
+          <label><input type="radio" name="pfJantina" value="Perempuan"> Perempuan</label>
+          <label><input type="radio" name="pfJantina" value="Lain-lain"> Lain-lain</label>
+        </div></div>
+      <div class="pf-row"><label for="pfLahir">📅 Tarikh Lahir</label><input type="date" id="pfLahir"></div>
+      <div class="pf-row"><label for="pfLokasi">📍 Lokasi</label><input type="text" id="pfLokasi" placeholder="Contoh: Kuala Lumpur"></div>
+      <div class="pf-row"><label for="pfMinat">⭐ Minat</label><input type="text" id="pfMinat" placeholder="Contoh: Muzik, Sukan, Teknologi..."></div>
+      <div class="pf-row"><label for="pfSosial">🔗 Pautan Media Sosial</label><input type="text" id="pfSosial" placeholder="Contoh: Facebook, Instagram, TikTok..."></div>
+      <div class="pf-row"><label for="pfWeb">🌐 Laman Web</label><input type="url" id="pfWeb" placeholder="https://www.example.com"></div>
+      <div class="pf-err" id="pfErrWeb">Masukkan URL yang sah (http:// atau https://).</div>
+      <div class="pf-row"><label for="pfKata">❝ Petikan Kata-kata Sendiri</label><input type="text" id="pfKata" placeholder="Kata-kata motivasi anda..."></div>
+    </div>
+
+    <section class="pf-priv">
+      <h2>⚙️ Tetapan Privasi</h2>
+      <div class="pf-row"><label>🔒 Profil Awam / Peribadi</label>
+        <div class="pf-seg" id="pfSeg"><button type="button" class="on" data-v="Awam">Awam</button><button type="button" data-v="Peribadi">Peribadi</button></div></div>
+      <div class="pf-row"><label for="pfLihat">👁️ Siapa Boleh Melihat Profil</label>
+        <select id="pfLihat"><option>Semua Pengguna</option><option>Rakan Sahaja</option><option>Tiada Sesiapa</option></select></div>
+      <div class="pf-row"><label for="pfMesej">💬 Siapa Boleh Menghantar Mesej</label>
+        <select id="pfMesej"><option>Semua Pengguna</option><option>Rakan Sahaja</option><option>Tiada Sesiapa</option></select></div>
+    </section>
+
+    <div class="pf-actions">
+      <button type="button" class="pf-btn pf-reset" id="pfReset">🔄 Set Semula</button>
+      <button type="button" class="pf-btn" id="pfSave">💾 Simpan Profil</button>
+    </div>
+  </form>
+  <div class="pf-toast" id="pfToast" role="status"></div>
+</div>
+
+
+<div id="toast" role="status"></div>
+<audio id="rp" hidden></audio>
+    <script  src="./script.js"></script>
+
+  </body>
+  
+</html>
