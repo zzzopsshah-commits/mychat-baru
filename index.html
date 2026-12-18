@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>MyChat</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0e1116;--fg:#f2f4f7;--mut:#8b93a1;--line:#242a33;--acc:#2de2c4;--acc2:#ff4d6d}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif}
+button{font:inherit;cursor:pointer}
+.app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;position:relative;border-inline:1px solid var(--line)}
+header{display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;border-bottom:1px solid var(--line);font-weight:700;font-size:18px}
+.pill{background:none;border:1px solid var(--line);color:var(--fg);border-radius:999px;padding:6px 14px;font-size:14px}
+.cta{background:var(--acc);color:#06201b;border:0;border-radius:999px;padding:9px 20px;font-weight:700}
+.cta:disabled{opacity:.4}
+.cta.sm{padding:6px 14px;font-size:14px}
+main{flex:1;overflow-y:auto}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:var(--mut);padding:12px;font-weight:700}
+.tabs button.on{color:var(--fg);border-color:var(--acc)}
+.box{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+textarea{background:none;border:0;color:var(--fg);font:inherit;font-size:16px;resize:none;outline:none;min-height:56px}
+.row{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:13px}
+.post{padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+.post.sub{cursor:default}
+.who{font-size:15px}.who b{cursor:pointer}.who span{color:var(--mut);margin-left:6px;font-size:13px}
+.txt{margin:6px 0 10px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.acts{display:flex;gap:22px;color:var(--mut);font-size:14px}
+.acts button{background:none;border:0;color:inherit;padding:2px 0}
+.acts .on{color:var(--acc2)}
+.empty{padding:60px 36px;text-align:center;color:var(--mut);line-height:1.5}
+.empty b{display:block;color:var(--fg);font-size:20px;margin-bottom:6px}
+.back{background:none;border:0;color:var(--fg);padding:12px 16px}
+.user{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+.user div{cursor:pointer}.user small{display:block;color:var(--mut)}
+.prof{padding:18px 16px;border-bottom:1px solid var(--line)}
+.prof h2{margin:0}.prof .un{color:var(--mut);margin:2px 0 10px}
+.prof p{margin:0 0 12px;line-height:1.45;white-space:pre-wrap}
+.prof .st{color:var(--mut);font-size:14px;margin-bottom:12px}
+.act{padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer;line-height:1.4}
+.act small{display:block;color:var(--mut)}
+nav{display:flex;align-items:center;justify-content:space-around;border-top:1px solid var(--line);padding:8px 0 calc(10px + env(safe-area-inset-bottom,0px))}
+nav button{background:none;border:0;color:var(--mut);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 10px}
+nav button.on{color:var(--fg)}
+nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
+.plus{width:48px;height:32px;border-radius:10px;background:linear-gradient(90deg,var(--acc),var(--acc2));display:grid;place-items:center;color:#06100e;font-size:24px;font-weight:700}
+.modal{position:absolute;inset:0;background:#000c;display:none;align-items:flex-end;z-index:5}
+.modal.show{display:flex}
+.sheet{background:var(--bg);width:100%;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));border-radius:18px 18px 0 0;display:flex;flex-direction:column;gap:10px}
+.sheet h2{margin:0 0 4px;font-size:20px}
+input{background:#171c23;border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:12px;font:inherit}
+.r2{display:flex;gap:10px}.r2>*{flex:1}
+.ghost{background:none;border:1px solid var(--line);color:var(--fg);border-radius:999px;padding:12px}
+.sheet .cta{padding:12px}
+.err{color:var(--acc2);font-size:14px;min-height:18px}
+.toast{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap;z-index:9}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><span>MyChat</span><button class="pill" id="me">Log masuk</button></header>
+  <main id="main"></main>
+  <nav id="nav">
+    <button data-t="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Utama</button>
+    <button data-t="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>Cari</button>
+    <button id="plus" aria-label="Siaran baharu"><span class="plus">+</span></button>
+    <button data-t="activity"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>Aktiviti</button>
+    <button data-t="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profil</button>
+  </nav>
+  <div class="modal" id="authM"><div class="sheet">
+    <h2>Log masuk ke MyChat</h2>
+    <input type="email" id="em" placeholder="E-mel" autocomplete="email">
+    <input type="password" id="pw" placeholder="Kata laluan (min. 6 aksara)" autocomplete="current-password">
+    <div class="err" id="authErr"></div>
+    <div class="r2"><button class="cta" id="login">Log masuk</button><button class="ghost" id="signup">Daftar</button></div>
+    <button class="ghost" data-close>Tutup</button>
+  </div></div>
+  <div class="modal" id="postM"><div class="sheet" id="postBox"></div></div>
+  <div class="modal" id="editM"><div class="sheet">
+    <h2>Ubah profil</h2>
+    <input id="eUser" placeholder="Nama pengguna" maxlength="20">
+    <input id="eName" placeholder="Nama" maxlength="40">
+    <input id="eBio" placeholder="Bio" maxlength="150">
+    <div class="err" id="editErr"></div>
+    <div class="r2"><button class="cta" id="saveProf">Simpan</button><button class="ghost" data-close>Batal</button></div>
+  </div></div>
+  <div class="toast" id="toast"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL = "https://nbjjrytdljdisikbuvsp.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_LHty9lf29ec5E1c0Cd4TqA_5IlrNQeZ";
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+const S = {user:null, profiles:{}, posts:[], likes:[], follows:[], hist:[], view:{t:'home'}, mode:'foryou', q:''};
+let tm;
+function el(tag, cls, text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function say(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(tm);tm=setTimeout(()=>e.classList.remove('show'),2000)}
+function ago(d){const s=(Date.now()-new Date(d))/1000;if(s<60)return 'baru';if(s<3600)return Math.floor(s/60)+'m';if(s<86400)return Math.floor(s/3600)+'j';return Math.floor(s/86400)+'h'}
+const prof = id => S.profiles[id] || {username:'pengguna', name:'', bio:''};
+const mine = () => S.user ? S.profiles[S.user.id] : null;
+const isFollowing = id => S.user && S.follows.some(f=>f.follower_id===S.user.id && f.following_id===id);
+const openM = id => $(id).classList.add('show');
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.modal').classList.remove('show'));
+const needLogin = () => {say('Log masuk dahulu');openM('authM')};
+function go(v){S.hist.push(S.view);S.view=v;render()}
+function back(){S.view=S.hist.pop()||{t:'home'};render()}
+document.querySelectorAll('#nav [data-t]').forEach(b=>b.onclick=()=>{
+  if(b.dataset.t==='profile'){ if(!S.user)return needLogin(); S.hist=[];S.view={t:'profile',id:S.user.id} }
+  else if(b.dataset.t==='activity'){ if(!S.user)return needLogin(); S.hist=[];S.view={t:'activity'} }
+  else { S.hist=[];S.view={t:b.dataset.t} }
+  render();
+});
+async function refreshUser(){
+  const {data}=await db.auth.getSession();
+  S.user=data.session?data.session.user:null;
+  $('me').textContent=S.user?'Log keluar':'Log masuk';
+  await load();
+  if(S.user && !mine()){
+    await db.from('profiles').insert({id:S.user.id,username:S.user.email.split('@')[0]+'_'+Math.random().toString(36).slice(2,6)});
+    await load();
+  }
+}
+db.auth.onAuthStateChange(()=>refreshUser());
+async function auth(kind){
+  $('authErr').textContent='';
+  const email=$('em').value.trim(),password=$('pw').value;
+  const {error}=kind==='login'?await db.auth.signInWithPassword({email,password}):await db.auth.signUp({email,password});
+  if(error){$('authErr').textContent=error.message;return}
+  $('authM').classList.remove('show');say(kind==='login'?'Berjaya log masuk':'Akaun dicipta');
+}
+$('login').onclick=()=>auth('login');
+$('signup').onclick=()=>auth('signup');
+$('me').onclick=async()=>{
+  if(S.user){await db.auth.signOut();S.hist=[];S.view={t:'home'};say('Telah log keluar')} else openM('authM');
+};
+async function load(){
+  const [p,po,l,f]=await Promise.all([
+    db.from('profiles').select('*'),
+    db.from('posts').select('*').order('created_at',{ascending:false}).limit(500),
+    db.from('likes').select('*'),
+    db.from('follows').select('*')
+  ]);
+  if(po.error){$('main').replaceChildren(el('div','empty',po.error.message));return}
+  S.profiles={};(p.data||[]).forEach(x=>S.profiles[x.id]=x);
+  S.posts=po.data;S.likes=l.data||[];S.follows=f.data||[];
+  render();
+}
+function live(){const a=document.activeElement;if(a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT')&&a.value)return;load()}
+db.channel('live')
+  .on('postgres_changes',{event:'*',schema:'public',table:'posts'},live)
+  .on('postgres_changes',{event:'*',schema:'public',table:'likes'},live)
+  .on('postgres_changes',{event:'*',schema:'public',table:'follows'},live)
+  .on('postgres_changes',{event:'*',schema:'public',table:'profiles'},live).subscribe();
+async function sendPost(content,parent){
+  const text=content.trim();if(!text)return false;
+  const {error}=await db.from('posts').insert({user_id:S.user.id,content:text,parent_id:parent||null});
+  if(error){say(error.message);return false}
+  return true;
+}
+async function toggleLike(id){
+  if(!S.user)return needLogin();
+  const liked=S.likes.some(x=>x.post_id===id&&x.user_id===S.user.id);
+  const r=liked?await db.from('likes').delete().eq('post_id',id).eq('user_id',S.user.id)
+               :await db.from('likes').insert({post_id:id,user_id:S.user.id});
+  if(r.error)say(r.error.message);else load();
+}
+async function toggleFollow(id){
+  if(!S.user)return needLogin();
+  const r=isFollowing(id)?await db.from('follows').delete().eq('follower_id',S.user.id).eq('following_id',id)
+                          :await db.from('follows').insert({follower_id:S.user.id,following_id:id});
+  if(r.error)say(r.error.message);else load();
+}
+async function removePost(id){
+  if(!confirm('Padam siaran ini?'))return;
+  const {error}=await db.from('posts').delete().eq('id',id);
+  if(error)return say(error.message);
+  if(S.view.t==='thread'&&S.view.id===id)back();else load();
+  say('Dipadam');
+}
+function composer(placeholder,parent,onDone){
+  const b=el('div','box'),t=document.createElement('textarea');
+  t.placeholder=placeholder;t.maxLength=500;
+  const row=el('div','row'),n=el('span','','0/500'),btn=el('button','cta',parent?'Balas':'Siar');
+  btn.disabled=true;
+  t.oninput=()=>{n.textContent=t.value.length+'/500';btn.disabled=!t.value.trim()};
+  btn.onclick=async()=>{
+    if(!S.user)return needLogin();
+    btn.disabled=true;
+    if(await sendPost(t.value,parent)){t.value='';n.textContent='0/500';if(onDone)onDone();load()}
+    else btn.disabled=false;
+  };
+  row.append(n,btn);b.append(t,row);return b;
+}
+function card(p,sub){
+  const c=el('div','post'+(sub?' sub':''));
+  const a=prof(p.user_id);
+  const who=el('div','who');
+  const nm=el('b','',a.name||a.username);nm.onclick=e=>{e.stopPropagation();go({t:'profile',id:p.user_id})};
+  who.append(nm,el('span','','@'+a.username+' · '+ago(p.created_at)));
+  const acts=el('div','acts');
+  const n=S.likes.filter(x=>x.post_id===p.id).length;
+  const liked=S.user&&S.likes.some(x=>x.post_id===p.id&&x.user_id===S.user.id);
+  const lb=el('button',liked?'on':'',(liked?'♥ ':'♡ ')+n);
+  lb.onclick=e=>{e.stopPropagation();toggleLike(p.id)};
+  acts.append(lb);
+  if(!sub)acts.append(el('button','','💬 '+S.posts.filter(x=>x.parent_id===p.id).length));
+  if(S.user&&S.user.id===p.user_id){const d=el('button','','Padam');d.onclick=e=>{e.stopPropagation();removePost(p.id)};acts.append(d)}
+  c.append(who,el('div','txt',p.content),acts);
+  if(!sub)c.onclick=()=>go({t:'thread',id:p.id});
+  return c;
+}
+function userRow(u){
+  const r=el('div','user'),d=el('div');
+  d.append(el('b','',u.name||u.username),el('small','','@'+u.username));
+  d.onclick=()=>go({t:'profile',id:u.id});
+  r.append(d);
+  if(!S.user||S.user.id!==u.id){
+    const f=isFollowing(u.id),b=el('button',f?'pill':'cta sm',f?'Mengikuti':'Ikut');
+    b.onclick=()=>toggleFollow(u.id);r.append(b);
+  }
+  return r;
+}
+function empty(title,text){const e=el('div','empty');e.append(el('b','',title),document.createTextNode(text));return e}
+function render(){
+  const m=$('main');m.replaceChildren();
+  document.querySelectorAll('#nav [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===S.view.t||(S.view.t==='profile'&&b.dataset.t==='profile'&&S.user&&S.view.id===S.user.id)));
+  const v=S.view;
+  if(v.t==='home')return home(m);
+  if(v.t==='thread')return thread(m,v.id);
+  if(v.t==='search')return search(m);
+  if(v.t==='activity')return activity(m);
+  if(v.t==='profile')return profile(m,v.id);
+}
+function home(m){
+  const tabs=el('div','tabs');
+  [['foryou','Untuk Anda'],['following','Mengikuti']].forEach(([k,l])=>{
+    const b=el('button',S.mode===k?'on':'',l);b.onclick=()=>{S.mode=k;render()};tabs.append(b);
+  });
+  m.append(tabs,composer('Apa yang sedang berlaku?',null));
+  let list=S.posts.filter(x=>!x.parent_id);
+  if(S.mode==='following'){
+    if(!S.user){m.append(empty('Log masuk dahulu','Log masuk untuk lihat siaran orang yang anda ikut.'));return}
+    list=list.filter(x=>x.user_id===S.user.id||isFollowing(x.user_id));
+  }
+  if(!list.length)return m.append(empty('Belum ada siaran',S.mode==='following'?'Ikut beberapa pengguna di tab Cari.':'Jadi orang pertama yang siar sesuatu.'));
+  list.forEach(p=>m.append(card(p,false)));
+}
+function thread(m,id){
+  const bk=el('button','back','← Kembali');bk.onclick=back;m.append(bk);
+  const p=S.posts.find(x=>x.id===id);
+  if(!p)return m.append(empty('Siaran dipadam','Siaran ini sudah tiada.'));
+  if(p.parent_id){const up=S.posts.find(x=>x.id===p.parent_id);if(up){const c=card(up,true);c.style.borderTop='1px solid var(--line)';m.append(c)}}
+  const c=card(p,true);c.style.borderTop='1px solid var(--line)';m.append(c);
+  m.append(composer('Tulis balasan…',p.id));
+  S.posts.filter(x=>x.parent_id===p.id).reverse().forEach(r=>{const rc=card(r,false);m.append(rc)});
+}
+function search(m){
+  const b=el('div','box'),i=document.createElement('input');
+  i.placeholder='Cari nama pengguna';i.value=S.q;b.append(i);m.append(b);
+  const res=el('div');m.append(res);
+  const fill=()=>{
+    res.replaceChildren();
+    const q=S.q.toLowerCase();
+    const list=Object.values(S.profiles).filter(u=>!q||u.username.toLowerCase().includes(q)||(u.name||'').toLowerCase().includes(q));
+    if(!list.length)res.append(empty('Tiada hasil','Cuba nama lain.'));
+    list.forEach(u=>res.append(userRow(u)));
+  };
+  i.oninput=()=>{S.q=i.value;fill()};fill();
+}
+function activity(m){
+  const items=[],me=S.user.id;
+  S.likes.forEach(l=>{const p=S.posts.find(x=>x.id===l.post_id);
+    if(p&&p.user_id===me&&l.user_id!==me)items.push({at:l.created_at,u:l.user_id,txt:'menyukai siaran anda',snip:p.content,go:{t:'thread',id:p.id}})});
+  S.posts.forEach(r=>{const p=r.parent_id&&S.posts.find(x=>x.id===r.parent_id);
+    if(p&&p.user_id===me&&r.user_id!==me)items.push({at:r.created_at,u:r.user_id,txt:'membalas siaran anda',snip:r.content,go:{t:'thread',id:p.id}})});
+  S.follows.forEach(f=>{if(f.following_id===me)items.push({at:f.created_at,u:f.follower_id,txt:'mula mengikuti anda',go:{t:'profile',id:f.follower_id}})});
+  items.sort((a,b)=>new Date(b.at)-new Date(a.at));
+  if(!items.length)return m.append(empty('Belum ada aktiviti','Suka, balasan dan pengikut baharu akan muncul di sini.'));
+  items.forEach(it=>{
+    const a=el('div','act','@'+prof(it.u).username+' '+it.txt+' · '+ago(it.at));
+    if(it.snip)a.append(el('small','',it.snip.slice(0,100)));
+    a.onclick=()=>go(it.go);m.append(a);
+  });
+}
+function profile(m,id){
+  if(S.hist.length){const bk=el('button','back','← Kembali');bk.onclick=back;m.append(bk)}
+  const u=S.profiles[id];
+  if(!u)return m.append(empty('Profil tidak dijumpai',''));
+  const h=el('div','prof');
+  h.append(el('h2','',u.name||u.username),el('div','un','@'+u.username));
+  if(u.bio)h.append(el('p','',u.bio));
+  h.append(el('div','st',S.follows.filter(f=>f.following_id===id).length+' pengikut · '+S.follows.filter(f=>f.follower_id===id).length+' mengikuti'));
+  if(S.user&&S.user.id===id){
+    const e=el('button','pill','Ubah profil');
+    e.onclick=()=>{$('eUser').value=u.username;$('eName').value=u.name||'';$('eBio').value=u.bio||'';$('editErr').textContent='';openM('editM')};
+    h.append(e);
+  } else {
+    const f=isFollowing(id),b=el('button',f?'pill':'cta sm',f?'Mengikuti':'Ikut');
+    b.onclick=()=>toggleFollow(id);h.append(b);
+  }
+  m.append(h);
+  const list=S.posts.filter(x=>x.user_id===id&&!x.parent_id);
+  if(!list.length)return m.append(empty('Belum ada siaran',''));
+  list.forEach(p=>m.append(card(p,false)));
+}
+$('saveProf').onclick=async()=>{
+  const username=$('eUser').value.trim().toLowerCase();
+  if(!/^[a-z0-9_.]{3,20}$/.test(username)){$('editErr').textContent='Nama pengguna: 3–20 huruf kecil, nombor, _ atau .';return}
+  const {error}=await db.from('profiles').update({username,name:$('eName').value.trim(),bio:$('eBio').value.trim()}).eq('id',S.user.id);
+  if(error){$('editErr').textContent=error.code==='23505'?'Nama pengguna sudah digunakan':error.message;return}
+  $('editM').classList.remove('show');say('Profil disimpan');load();
+};
+$('plus').onclick=()=>{
+  if(!S.user)return needLogin();
+  const box=$('postBox');box.replaceChildren(el('h2','','Siaran baharu'));
+  const c=composer('Apa yang sedang berlaku?',null,()=>$('postM').classList.remove('show'));
+  c.style.border='0';c.style.padding='0';
+  const x=el('button','ghost','Batal');x.onclick=()=>$('postM').classList.remove('show');
+  box.append(c,x);openM('postM');
+};
+refreshUser();
+</script>
+</body>
+</html>
