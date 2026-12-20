@@ -88,7 +88,7 @@ d.append(el('b','',u.name||u.username),el('small','','@'+u.username));l.append(a
 l.onclick=()=>go({t:'profile',id:u.id});r.append(l);
 if(!S.user||S.user.id!==u.id){const f=isFollowing(u.id),b=el('button',f?'pill':'cta sm',f?'Mengikuti':'Ikut');b.onclick=()=>toggleFollow(u.id);r.append(b)}return r}
 const empty=t=>el('div','empty',t);
-function render(){if(S.view.t!=='search')ytKeKecil();const m=$('main');m.replaceChildren();
+function render(){const m=$('main');m.replaceChildren();
 document.querySelectorAll('#nav [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===S.view.t));
 const v=S.view;({home:()=>home(m),thread:()=>thread(m,v.id),search:()=>search(m),activity:()=>activity(m),chat:()=>chat(m),dm:()=>dm(m,v.id),profile:()=>profile(m,v.id)}[v.t]||(()=>home(m)))()}
 function home(m){const tabs=el('div','tabs');
@@ -96,7 +96,6 @@ function home(m){const tabs=el('div','tabs');
 m.append(tabs,composer('Apa yang sedang berlaku?',null));
 const ft=el('button','feedToggle',S.feedShow===false?'⌄ Keluar perkongsian awam':'⌃ Sembunyi perkongsian awam');
 ft.onclick=()=>{S.feedShow=S.feedShow===false;render()};m.append(ft);
-if($('ytWrap')){const hb=el('div','ytHomeBox');hb.id='ytHomeBox';hb.style.cssText='width:min(66vw,250px);aspect-ratio:16/11;margin:10px auto';m.append(hb)}
 if(S.feedShow===false)return;
 let list=S.posts.filter(x=>!x.parent_id);
 if(S.mode==='following'){if(!S.user)return m.append(empty('Log masuk dahulu'));list=list.filter(x=>x.user_id===S.user.id||isFollowing(x.user_id))}
@@ -106,37 +105,23 @@ const p=S.posts.find(x=>x.id===id);if(!p)return m.append(empty('Siaran dipadam')
 m.append(card(p,true),composer('Tulis balasan…',p.id));
 S.posts.filter(x=>x.parent_id===p.id).reverse().forEach(r=>m.append(card(r,false)))}
 function search(m){
-const yb=el('div','ytDesk');
-const yhead=el('div','ytHead'),ylogo=el('b','ytLogo','▶ YouTube'),yi=document.createElement('input');
-yi.placeholder='Cari';yi.className='ytSearch';const ybtn=el('button','ytGo','🔍');
-yhead.append(ylogo,yi,ybtn);
-const ychips=el('div','ytChips');
-const yplay=el('div','ytPlay');yplay.id='ytPlayBox';
-const ynow=el('div','ytNow');ynow.id='ytNow';
-const ybar=el('div','ytBar');
-const bNext=el('button','ytChip','⏭ Seterusnya');bNext.onclick=()=>ytMain(ytIdx+1);
-const bStop=el('button','ytChip','⏹ Berhenti');bStop.onclick=ytStop;
-ybar.append(bNext,bStop);
-const yres=el('div','ytGrid3');
-async function ytCari(q){if(!q)return;yi.value=q;
+const yb=el('div','box'),yt=el('h3','','📺 YouTube'),yi=document.createElement('input');
+yi.placeholder='Cari video YouTube';const ybtn=el('button','cta','Cari YouTube');
+const yplay=el('div','ytPlay'),yres=el('div','ytGrid');
+ybtn.onclick=async()=>{const q=yi.value.trim();if(!q)return;
+if(YT_KEY.includes('LETAK'))return say('Letak YouTube API key dulu dalam JS baris 2');
 yres.replaceChildren(el('div','empty','Mencari…'));
-try{const r=await fetch('https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=18&regionCode=MY&q='+encodeURIComponent(q)+'&key='+YT_KEY);
+try{const r=await fetch('https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=12&q='+encodeURIComponent(q)+'&key='+YT_KEY);
 const d=await r.json();yres.replaceChildren();
 if(d.error)return yres.append(el('div','empty',d.error.message));
-ytList=d.items||[];ytList.forEach((v,idx)=>{const c=el('button','ytCard3'),im=document.createElement('img');
-im.src=v.snippet.thumbnails.medium.url;
-c.append(im,el('b','',v.snippet.title),el('small','',v.snippet.channelTitle));
-c.onclick=()=>ytMain(idx);yres.append(c)});
-if(ytList.length&&!ytPlayer){ytIdx=0;const v=ytList[0];ynow.replaceChildren(el('b','',v.snippet.title),el('small','',v.snippet.channelTitle));ytKeBesar(yplay)}
+(d.items||[]).forEach(v=>{const c=el('button','ytCard'),im=document.createElement('img');
+im.src=v.snippet.thumbnails.medium.url;c.append(im,el('span','',v.snippet.title));
+c.onclick=()=>{yplay.innerHTML='<iframe src="https://www.youtube.com/embed/'+v.id.videoId+'?autoplay=1" allowfullscreen allow="autoplay; encrypted-media"></iframe>';
+yplay.scrollIntoView({behavior:'smooth'})};yres.append(c)});
 if(!yres.children.length)yres.append(el('div','empty','Tiada video jumpa'))}
-catch(e){yres.replaceChildren(el('div','empty','YouTube gagal: '+e.message))}}
-['Semua','Muzik','Campuran','Permainan','Berita','Sukan','Filem','Lagu Melayu','Kartun'].forEach((n,idx)=>{
-const ch=el('button','ytChip'+(idx?'':' on'),n);
-ch.onclick=()=>{ychips.querySelectorAll('.ytChip').forEach(x=>x.classList.remove('on'));ch.classList.add('on');
-ytCari(n==='Semua'?'video popular malaysia':n)};ychips.append(ch)});
-ybtn.onclick=()=>ytCari(yi.value.trim());
+catch(e){yres.replaceChildren(el('div','empty','YouTube gagal: '+e.message))}};
 yi.onkeydown=e=>{if(e.key==='Enter')ybtn.onclick()};
-yb.append(yhead,ychips,yplay,ynow,ybar,yres);m.append(yb);ytKeBesar(yplay);ytCari('lagu melayu popular');
+yb.append(yt,yi,ybtn,yplay,yres);m.append(yb);
 const b=el('div','box'),i=document.createElement('input');i.placeholder='Cari nama pengguna';i.value=S.q;b.append(i);m.append(b);
 const res=el('div');m.append(res);const fill=()=>{res.replaceChildren();const q=S.q.toLowerCase();
 const list=Object.values(S.profiles).filter(u=>!q||u.username.toLowerCase().includes(q)||(u.name||'').toLowerCase().includes(q));
@@ -367,56 +352,3 @@ cChan.send({type:'broadcast',event:'msg',payload:{name:myName(),text}})}
 if($('callSend'))$('callSend').onclick=sendCallMsg;
 if($('callInput'))$('callInput').onkeydown=e=>{if(e.key==='Enter')sendCallMsg()};
 refreshUser();
-
-/* ===== YOUTUBE BESAR, KELUAR HOME KECIL BAWAH ANAK PANAH, PLAY TERUS ===== */
-let ytPlayer=null,ytList=[],ytIdx=0,ytBerhenti=false,ytBox=null;
-document.addEventListener('click',e=>{if(e.target.closest('#ytBtn')){S.view={t:'search'};S.hist=[];render()}});
-function ytWrapBuat(){
-let w=$('ytWrap');if(w)return w;
-w=el('div','ytWrap');w.id='ytWrap';
-const holder=el('div','ytHolder');holder.id='ytHolder';holder.style.cssText='width:100%;height:100%';
-const bar=el('div','ytMiniBar'),tt=el('span','ytMiniTitle','YouTube');tt.id='ytMiniTitle';
-const bPause=el('button','','⏸'),bNext=el('button','','⏭'),bOff=el('button','','✕');
-bPause.onclick=()=>{if(!ytPlayer)return;if(ytPlayer.getPlayerState()===1){ytPlayer.pauseVideo();bPause.textContent='▶'}else{ytBerhenti=false;ytPlayer.playVideo();bPause.textContent='⏸'}};
-bNext.onclick=()=>ytMain(ytIdx+1);
-bOff.onclick=()=>{ytStop();w.remove();ytPlayer=null;render()};
-bar.append(tt,bPause,bNext,bOff);
-w.append(holder,bar);document.body.append(w);return w}
-function ytBuatPlayer(){
-const holder=$('ytHolder');if(!holder||!ytList[ytIdx])return;
-holder.replaceChildren();const fr=el('div','');fr.id='ytFrame';fr.style.cssText='width:100%;height:100%';holder.append(fr);
-const buat=()=>{ytPlayer=new YT.Player('ytFrame',{width:'100%',height:'100%',
-videoId:ytList[ytIdx].id.videoId,playerVars:{playsinline:1,rel:0,autoplay:1},
-events:{onStateChange:e=>{if(e.data===YT.PlayerState.ENDED&&!ytBerhenti)ytMain(ytIdx+1)}}})};
-if(window.YT&&YT.Player)buat();
-else{window.onYouTubeIframeAPIReady=buat;
-const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.append(s)}}
-function ytSusun(){
-const w=$('ytWrap');if(!w)return;
-const box=w.classList.contains('mini')?$('ytHomeBox'):ytBox;
-if(box&&box.isConnected){const r=box.getBoundingClientRect();
-w.style.position='fixed';w.style.left=r.left+'px';w.style.top=r.top+'px';
-w.style.width=r.width+'px';w.style.transform='none';w.style.bottom='auto';
-w.style.height=w.classList.contains('mini')?'auto':r.height+'px'}}
-(function ytLoop(){ytSusun();requestAnimationFrame(ytLoop)})();
-function ytKeKecil(){
-const w=$('ytWrap');if(!w||!ytList.length)return;
-w.classList.add('mini');
-if(w.parentNode!==document.body)document.body.append(w);
-w.style.cssText='position:fixed;z-index:9999;width:min(66vw,250px);left:50%;transform:translateX(-50%);bottom:96px;height:auto;background:#000;border-radius:16px;overflow:hidden';
-const hd=$('ytHolder');if(hd)hd.style.cssText='width:100%;aspect-ratio:16/9';ytSusun()}
-function ytKeBesar(yplay){
-const w=ytWrapBuat();ytBox=yplay;w.classList.remove('mini');
-if(w.parentNode!==document.body)document.body.append(w);
-w.style.cssText='position:fixed;z-index:60;background:#000;border-radius:12px;overflow:hidden';
-const hd=$('ytHolder');if(hd)hd.style.cssText='width:100%;height:100%';if(!ytPlayer)ytBuatPlayer();
-const v=ytList[ytIdx];if(v)$('ytMiniTitle').textContent=v.snippet.title;
-ytSusun()}
-function ytMain(idx){
-if(!ytList.length)return;ytBerhenti=false;
-ytIdx=(idx+ytList.length)%ytList.length;
-const v=ytList[ytIdx];
-const yn=$('ytNow');if(yn)yn.replaceChildren(el('b','',v.snippet.title),el('small','',v.snippet.channelTitle));
-const tt=$('ytMiniTitle');if(tt)tt.textContent=v.snippet.title;
-if(ytPlayer&&ytPlayer.loadVideoById)ytPlayer.loadVideoById(v.id.videoId);else ytBuatPlayer()}
-function ytStop(){ytBerhenti=true;if(ytPlayer&&ytPlayer.stopVideo)ytPlayer.stopVideo()}
