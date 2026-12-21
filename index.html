@@ -1050,7 +1050,10 @@ function ytStop(){ytBerhenti=true;if(ytPlayer&&ytPlayer.stopVideo)ytPlayer.stopV
   new MutationObserver(()=>{pasangBawah();letakYtBawah();}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
-
+<button id="btnApk" onclick="location.href='https://github.com/zzzopsshah-commits/mychat-baru/releases/latest/download/MyChat.apk'" style="position:fixed;right:14px;bottom:86px;z-index:99999;background:#22c55e;color:#fff;border:0;border-radius:999px;padding:12px 16px;font-weight:800">⬇ DOWNLOAD APK</button>
+<script>
+if(matchMedia('(display-mode: standalone)').matches||document.referrer.includes('android-app://'))document.getElementById('btnApk').remove();
+</script>
 </body>
   
 </html>
