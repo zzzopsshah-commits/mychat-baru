@@ -114,10 +114,14 @@ db.channel('live1').on('postgres_changes',{event:'*',schema:'public',table:'post
 .on('postgres_changes',{event:'*',schema:'public',table:'follows'},live)
 .on('postgres_changes',{event:'*',schema:'public',table:'profiles'},live).subscribe();
 setInterval(()=>{if(['chat','dm'].includes(S.view.t))live()},4000);
+const B2C={};
+async function b2Call(body){const{data,error}=await db.functions.invoke('b2-upload',{body});if(error)throw error;return data}
+async function b2Url(v){if(!v||!v.startsWith('b2:'))return v;const k=v.slice(3);if(!B2C[k])B2C[k]=(await b2Call({action:'get',key:k})).url;return B2C[k]}
 async function uploadFile(file){if(file.size>50*1024*1024){say('Fail lebih 50MB');return null}
-const ext=(file.name.split('.').pop()||'bin').toLowerCase(),path=S.user.id+'/'+Date.now()+'.'+ext;
-const{error}=await db.storage.from('media').upload(path,file);if(error){say(error.message);return null}
-return db.storage.from('media').getPublicUrl(path).data.publicUrl}
+try{const d=await b2Call({action:'put',filename:file.name});
+const r=await fetch(d.uploadUrl,{method:'PUT',body:file,headers:{'Content-Type':file.type||'application/octet-stream'}});
+if(!r.ok)throw new Error('Backblaze upload gagal '+r.status);
+return 'b2:'+d.key}catch(e){say(e.message||'Upload gagal');return null}}
 async function sendPost(content,parent,file){let media_url='',media_type='';
 if(file){say('Upload…');media_url=await uploadFile(file);if(!media_url)return false;media_type=file.type.startsWith('video')?'video':'image'}
 const{error}=await db.from('posts').insert({user_id:S.user.id,content:content.trim()||' ',parent_id:parent||null,media_url,media_type});
@@ -147,7 +151,7 @@ nm.onclick=e=>{e.stopPropagation();go({t:'profile',id:p.user_id})};
 who.append(avatar(a),nm,el('span','','@'+a.username+' · '+ago(p.created_at)));c.append(who);
 if(p.content.trim())c.append(el('div','txt',p.content));
 if(p.media_url){const m=document.createElement(p.media_type==='video'?'video':'img');if(p.media_type==='video'){m.controls=true;m.playsInline=true}
-m.className='media';m.src=p.media_url;m.onclick=e=>e.stopPropagation();c.append(m)}
+m.className='media';b2Url(p.media_url).then(u=>m.src=u).catch(()=>{});m.onclick=e=>e.stopPropagation();c.append(m)}
 const acts=el('div','acts'),cnt=S.likes.filter(x=>x.post_id===p.id).length,liked=S.user&&S.likes.some(x=>x.post_id===p.id&&x.user_id===S.user.id);
 const lb=el('button',liked?'on':'',(liked?'♥ ':'♡ ')+cnt);lb.onclick=e=>{e.stopPropagation();toggleLike(p.id)};acts.append(lb);
 if(!sub)acts.append(el('button','','💬 '+S.posts.filter(x=>x.parent_id===p.id).length));
@@ -236,7 +240,7 @@ btn.onclick=send;i.onkeydown=e=>{if(e.key==='Enter')send()};bar.append(i,btn);m.
 function profile(m,id){
 const u=S.profiles[id];if(!u)return m.append(empty('Profil tidak dijumpai'));
 const x=extra(u),h=el('div','prof');
-if(u.profile_wallpaper_url){h.style.backgroundImage='linear-gradient(rgba(10,10,30,.35),rgba(10,10,30,.35)),url("'+u.profile_wallpaper_url+'")';h.style.backgroundSize='cover';h.style.backgroundPosition='center'}
+if(u.profile_wallpaper_url){h.style.backgroundSize='cover';h.style.backgroundPosition='center';b2Url(u.profile_wallpaper_url).then(uu=>h.style.backgroundImage='linear-gradient(rgba(10,10,30,.35),rgba(10,10,30,.35)),url("'+uu+'")').catch(()=>{})}
 h.append(avatar(u,true),el('div','online','Online'));
 const row=(a,b)=>{const r=el('div','prow');r.append(el('b','',a),el('span','',': '+(b||'-')));return r};
 h.append(row('Nama',u.name||u.username),row('Tempat Tinggal',x.location),row('Tarikh Lahir',x.dob));
@@ -271,7 +275,7 @@ const c=composer('Apa yang sedang berlaku?',null,()=>$('postM').classList.remove
 const x=el('button','ghost','Batal');x.onclick=()=>$('postM').classList.remove('show');
 box.append(c,x);openM('postM')};
 const WALLS=['https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=900&q=80','https://images.unsplash.com/photo-1519046904884-53103b34b206?w=900&q=80','https://images.unsplash.com/photo-1505142468610-359e7d316be0?w=900&q=80','https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=900&q=80','https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=900&q=80','https://images.unsplash.com/photo-1519681393784-d120267933ba?w=900&q=80'];
-function applyWall(url){document.body.style.backgroundImage=url?'linear-gradient(rgba(10,10,30,.35),rgba(10,10,30,.35)),url("'+url+'")':''}
+async function applyWall(url){const u=await b2Url(url||'').catch(()=> '');document.body.style.backgroundImage=u?'linear-gradient(rgba(10,10,30,.35),rgba(10,10,30,.35)),url("'+u+'")':''}
 async function setWall(url){if(!S.user)return needLogin();applyWall(url);$('wallM').classList.remove('show');
 const{error}=await db.from('profiles').update({wallpaper_url:url||''}).eq('id',S.user.id);
 if(error)return say(error.message);if(mine())mine().wallpaper_url=url||'';say('Wallpaper disimpan')}
