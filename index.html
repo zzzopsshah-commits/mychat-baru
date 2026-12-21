@@ -902,8 +902,22 @@ function ytStop(){ytBerhenti=true;if(ytPlayer&&ytPlayer.stopVideo)ytPlayer.stopV
 <style>
 .noKotak,.noKotak *{background:transparent!important;background-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:none!important;box-shadow:none!important;outline:none!important}
 .noKotak{text-shadow:0 2px 8px rgba(0,0,0,.65)!important}
-#arrowOne{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99999;background:none;border:none;cursor:pointer;font-size:64px;font-weight:900;line-height:1;color:#fff;text-shadow:0 0 6px #fff,0 0 18px #fff,0 0 38px #cfefff;padding:0 24px;transition:transform .35s;-webkit-tap-highlight-color:transparent}
-#arrowOne.hide{transform:translateX(-50%) rotate(180deg)}
+#menuArrow{display:block!important;margin:0 auto 4px!important;background:transparent!important;border:none!important;box-shadow:none!important;backdrop-filter:none!important;color:#fff!important;font-size:24px!important;font-weight:900!important;line-height:.65!important;padding:2px 18px 6px!important;cursor:pointer;text-shadow:0 0 6px #fff,0 0 18px #fff,0 0 38px #cfefff!important;transition:transform .35s}
+#menuArrow.hide{transform:rotate(180deg)}
+
+#menuArrow svg,.feedToggle svg{width:36px;height:27px;display:block;margin:auto;filter:drop-shadow(0 0 4px rgba(160,220,255,.9)) drop-shadow(0 0 10px rgba(60,160,255,.55))}
+.panahTerbang{animation:panahTerbang 2.2s ease-in infinite}
+.tanganTarik{transform-origin:14px 14px;animation:tanganTarik 2.2s ease-in-out infinite}
+@keyframes panahTerbang{0%,45%{transform:translateX(0);opacity:1}55%{transform:translateX(-3px);opacity:1}75%,100%{transform:translateX(22px);opacity:0}}
+@keyframes tanganTarik{0%,45%{transform:rotate(0)}55%{transform:rotate(-14deg)}70%,100%{transform:rotate(0)}}
+.feedToggle{display:block!important;margin:4px auto 10px!important;background:transparent!important;border:none!important;box-shadow:none!important;backdrop-filter:none!important;padding:2px 18px!important;cursor:pointer}
+.feedToggle svg{width:18px;height:24px}
+.pasirAtas{transform-origin:13px 5px;animation:pasirAtas 3s linear infinite}
+.pasirBawah{transform-origin:13px 29px;animation:pasirBawah 3s linear infinite}
+.aliran{stroke-dasharray:3 3;animation:aliran .35s linear infinite}
+@keyframes pasirAtas{0%{transform:scaleY(1)}85%,100%{transform:scaleY(.08)}}
+@keyframes pasirBawah{0%{transform:scaleY(.08)}85%,100%{transform:scaleY(1)}}
+@keyframes aliran{to{stroke-dashoffset:-6}}
 .arrowHidden{display:none!important}
 </style>
 <script>
@@ -922,32 +936,43 @@ function ytStop(){ytBerhenti=true;if(ytPlayer&&ytPlayer.stopVideo)ytPlayer.stopV
   function buangLama(){
     document.querySelectorAll('button,div').forEach(e=>{
       const t=(e.textContent||'').trim();
-      if((t==='▼ ▲'||t==='▼▲') && e.children.length<3) e.remove();
+      if((t==='▼ ▲'||t==='▼▲') && e.children.length<3 && e.id!=='menuArrow' && !e.classList.contains('feedToggle')) e.remove();
     });
   }
   buangKotak(); buangLama();
   new MutationObserver(()=>{buangKotak();buangLama();}).observe(document.body,{childList:true,subtree:true});
 
-  document.getElementById('arrowOne')?.remove();
-  const btn=document.createElement('button');
-  btn.id='arrowOne'; btn.innerHTML='⌄';
-  document.body.appendChild(btn);
-  let show=true;
-  function targets(){
-    const all=[...names,'Belum ada siaran'];
-    let list=[];
-    document.querySelectorAll('button,a,div').forEach(e=>{
-      if(e.id==='arrowOne') return;
-      const t=(e.textContent||'').trim().replace(/\s+/g,' ');
-      if(all.some(n=>t===n||t.endsWith(' '+n)) && e.children.length<=3) list.push(e);
-    });
-    return list.filter(e=>!list.some(o=>o!==e && o.contains(e)));
-  }
-  btn.onclick=()=>{
-    show=!show;
+  const btn=document.getElementById('menuArrow');
+  const archerSVG=`<svg viewBox="0 0 48 36" aria-label="Orang memanah"><circle cx="14" cy="6" r="4" fill="rgba(190,230,255,.35)" stroke="#fff" stroke-width="1.6"/><path d="M14 10 L13 21 M13 21 L7 32 M13 21 L20 32 M14 13 L30 16" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path class="tanganTarik" d="M14 13 L22 17" fill="none" stroke="#5fd0ff" stroke-width="2.4" stroke-linecap="round"/><path d="M32 3 Q41 18 32 33" fill="none" stroke="#38b6ff" stroke-width="2.6" stroke-linecap="round"/><path d="M32 3 L24 18 L32 33" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="1.2"/><g class="panahTerbang"><line x1="17" y1="18" x2="37" y2="18" stroke="#fff" stroke-width="1.8"/><polygon points="37,15 43,18 37,21" fill="#38b6ff"/><path d="M17 18 L13 15 M17 18 L13 21" stroke="#38b6ff" stroke-width="1.6"/></g></svg>`;
+  const hourglassSVG=`<svg viewBox="0 0 26 34" aria-label="Jam pasir"><path d="M4 2h18M4 32h18" stroke="rgba(220,245,255,.95)" stroke-width="3" stroke-linecap="round"/><path d="M6 3c0 7 7 8 7 14 0-6 7-7 7-14M6 31c0-7 7-8 7-14 0 6 7 7 7 14" fill="rgba(190,230,255,.18)" stroke="rgba(235,250,255,.95)" stroke-width="1.6"/><polygon class="pasirAtas" points="8,5 18,5 13,15" fill="#38b6ff"/><line class="aliran" x1="13" y1="16" x2="13" y2="27" stroke="#5fd0ff" stroke-width="1.8"/><polygon class="pasirBawah" points="7,30 19,30 13,20" fill="#38b6ff"/></svg>`;
+  if(btn){
+    btn.removeAttribute('onclick');
+    btn.innerHTML=archerSVG;
+    let show=!document.getElementById('topMenu')?.classList.contains('sembunyi');
+    let programmatic=false;
     btn.classList.toggle('hide',!show);
-    targets().forEach(e=>e.classList.toggle('arrowHidden',!show));
-  };
+    function toggleBoth(){
+      show=!show;
+      document.getElementById('topMenu')?.classList.toggle('sembunyi',!show);
+      btn.classList.toggle('hide',!show);
+      const ft=document.querySelector('.feedToggle');
+      if(ft){ programmatic=true; ft.click(); programmatic=false; pasangBawah(); }
+    }
+    btn.onclick=toggleBoth;
+    function pasangBawah(){
+      const ft=document.querySelector('.feedToggle');
+      if(!ft || ft.dataset.archer) return;
+      ft.dataset.archer='1';
+      ft.innerHTML=hourglassSVG;
+      ft.addEventListener('click',e=>{
+        if(programmatic) return;
+        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+        toggleBoth();
+      },true);
+    }
+    pasangBawah();
+    new MutationObserver(pasangBawah).observe(document.body,{childList:true,subtree:true});
+  }
 })();
 </script>
 
