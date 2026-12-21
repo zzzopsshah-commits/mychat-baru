@@ -482,7 +482,7 @@ r.error?say(r.error.message):load()}
 async function removePost(id){if(!confirm('Padam siaran ini?'))return;const{error}=await db.from('posts').delete().eq('id',id);
 if(error)return say(error.message);if(S.view.t==='thread'&&S.view.id===id)back();else load();say('Dipadam')}
 
-function balutVideo(m){const w=el('div');w.style.cssText='position:relative;display:block';const pb=el('button','','▶');pb.type='button';pb.style.cssText='position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#111;font-size:26px;z-index:3;cursor:pointer';pb.onclick=e=>{e.preventDefault();e.stopPropagation();m.play().catch(()=>{})};m.addEventListener('play',()=>pb.style.display='none');m.addEventListener('pause',()=>pb.style.display='block');m.addEventListener('ended',()=>pb.style.display='block');w.append(m,pb);return w}
+function balutVideo(m){const w=el('div');w.style.cssText='position:relative;display:block';m.addEventListener('click',()=>{if(m.paused)m.play().catch(()=>{});else m.pause()});w.append(m);return w}
 function composer(ph,parent,onDone){const b=el('div','box'),t=document.createElement('textarea');t.placeholder=ph;t.maxLength=500;
 let chosen=null,chosenLagu=null;const prev=el('div'),row=el('div','row'),n=el('span','','0/500'),btn=el('button','cta',parent?'Balas':'Siar');btn.disabled=true;
 function pick(label,accept){const f=document.createElement('input');f.type='file';f.accept=accept;f.style.display='none';
