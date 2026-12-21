@@ -128,6 +128,12 @@ let laguAudio=null,laguBtn=null;
 function mainLagu(url,btn){if(laguAudio&&laguBtn===btn&&!laguAudio.paused){laguAudio.pause();btn.textContent=btn.textContent.replace('⏸','🎵');return}
  if(laguAudio)laguAudio.pause();if(laguBtn)laguBtn.textContent=laguBtn.textContent.replace('⏸','🎵');
  b2Url(url).then(u=>{laguAudio=new Audio(u);laguAudio.loop=true;laguBtn=btn;laguAudio.play();btn.textContent=btn.textContent.replace('🎵','⏸')}).catch(()=>say('Lagu tak boleh main'))}
+
+let laguSentuh=false;document.addEventListener('pointerdown',()=>laguSentuh=true,{once:true});
+const laguObs=new IntersectionObserver(es=>{es.forEach(e=>{
+ if(e.isIntersecting&&e.intersectionRatio>0.6){if(laguSentuh&&laguBtn!==e.target)mainLagu(e.target.dataset.laguUrl,e.target)}
+ else if(laguBtn===e.target&&laguAudio&&!laguAudio.paused){laguAudio.pause();e.target.textContent=e.target.textContent.replace('⏸','🎵');laguBtn=null}
+})},{threshold:[0,0.6,1]});
 function pilihLagu(onPick){const lama=document.getElementById('laguModal');if(lama)lama.remove();
  const m=el('div','laguModal');m.id='laguModal';const box=el('div','laguBox');
  box.append(el('h2','','🎵 Pilih Lagu'));
@@ -155,7 +161,7 @@ function pilihLagu(onPick){const lama=document.getElementById('laguModal');if(la
   if(u){onPick({name:up.files[0].name.replace(/\.[^.]+$/,''),url:u});m.remove()}else upBtn.textContent='⬆ Upload lagu sendiri MP3'};
  const tutup=el('button','pick','Tutup');tutup.onclick=()=>{if(laguAudio)laguAudio.pause();m.remove()};
  box.append(up,upBtn,tutup);m.append(box);m.onclick=e=>{if(e.target===m)m.remove()};document.body.append(m)}
-const stLagu=document.createElement('style');stLagu.textContent=`.laguModal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;display:flex;align-items:flex-end;justify-content:center}.laguBox{background:rgba(20,20,30,.95);backdrop-filter:blur(16px);color:#fff;width:100%;max-width:520px;max-height:85vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px;display:flex;flex-direction:column;gap:10px}.laguCari{padding:12px;border-radius:14px;border:0;font-size:16px}.laguRow{display:flex;align-items:center;gap:10px;padding:10px;background:rgba(255,255,255,.08);border-radius:16px;margin-bottom:8px}.laguName{flex:1;font-size:14px}.laguPlay{width:42px;height:42px;border-radius:50%;border:0;background:#fe2c55;color:#fff;font-size:16px}.laguBar{margin-top:8px;background:rgba(0,0,0,.35);color:#fff;border:0;border-radius:999px;padding:8px 12px;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.laguPilih{font-size:13px;color:#fff;background:rgba(254,44,85,.85);border-radius:999px;padding:7px 11px;margin-top:8px;display:inline-block}`;
+const stLagu=document.createElement('style');stLagu.textContent=`.laguModal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box}.laguBox{background:rgba(20,20,30,.96);backdrop-filter:blur(16px);color:#fff;width:100%;max-width:520px;height:min(92dvh,760px);overflow:hidden;border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box}.laguList{flex:1;overflow-y:auto;min-height:0;padding-right:2px}.laguCari{padding:12px;border-radius:14px;border:0;font-size:16px}.laguRow{display:flex;align-items:center;gap:10px;padding:10px;background:rgba(255,255,255,.08);border-radius:16px;margin-bottom:8px}.laguName{flex:1;font-size:14px}.laguPlay{width:42px;height:42px;border-radius:50%;border:0;background:#fe2c55;color:#fff;font-size:16px}.laguBar{margin-top:8px;background:rgba(0,0,0,.35);color:#fff;border:0;border-radius:999px;padding:8px 12px;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.laguPilih{font-size:13px;color:#fff;background:rgba(254,44,85,.9);border-radius:999px;padding:8px 12px;margin-top:8px;display:block;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}`;
 document.head.append(stLagu);
 
 async function sendPost(content,parent,file,lagu){let media_url='',media_type='';
@@ -181,14 +187,14 @@ t.oninput=()=>{n.textContent=t.value.length+'/500';btn.disabled=!t.value.trim()&
 btn.onclick=async()=>{if(!S.user)return needLogin();btn.disabled=true;btn.textContent='Tunggu…';
 if(await sendPost(t.value,parent,chosen,chosenLagu)){t.value='';chosen=null;chosenLagu=null;prev.replaceChildren();n.textContent='0/500';if(onDone)onDone();load()}
 btn.textContent=parent?'Balas':'Siar'};
-const laguB=el('button','pick','🎵 Lagu');laguB.onclick=()=>{if(!S.user)return needLogin();pilihLagu(x=>{chosenLagu=x;btn.disabled=false;let s=prev.querySelector('.laguPilih');if(!s){s=el('div','laguPilih');prev.append(s)}s.textContent='🎵 '+x.name+'  ✕';s.onclick=()=>{chosenLagu=null;s.remove()}})};row.append(pick('🖼 Gambar','image/*'),pick('🎥 Video','video/*'),laguB,n,btn);b.append(t,prev,row);return b}
+const laguB=el('button','pick','🎵 Lagu');laguB.onclick=()=>{if(!S.user)return needLogin();pilihLagu(x=>{chosenLagu=x;btn.disabled=false;let s=b.querySelector('.laguPilih');if(!s){s=el('div','laguPilih');b.append(s)}s.textContent='🎵 '+x.name+'  ✕';s.onclick=()=>{chosenLagu=null;s.remove()}})};row.append(pick('🖼 Gambar','image/*'),pick('🎥 Video','video/*'),laguB,n,btn);b.append(t,prev,row);return b}
 function card(p,sub){const c=el('div','post'+(sub?' sub':'')),a=prof(p.user_id),who=el('div','who'),nm=el('b','',a.name||a.username);
 nm.onclick=e=>{e.stopPropagation();go({t:'profile',id:p.user_id})};
 who.append(avatar(a),nm,el('span','','@'+a.username+' · '+ago(p.created_at)));c.append(who);
 let isiP=p.content,laguP=null;const mm=isiP.match(/\[\[LAGU:([^|]+)\|([^\]]+)\]\]/);if(mm){laguP={name:decodeURIComponent(mm[1]),url:decodeURIComponent(mm[2])};isiP=isiP.replace(mm[0],'').trim()}if(isiP.trim())c.append(el('div','txt',isiP));
 if(p.media_url){const m=document.createElement(p.media_type==='video'?'video':'img');if(p.media_type==='video'){m.controls=true;m.playsInline=true}
 m.className='media';b2Url(p.media_url).then(u=>m.src=u).catch(()=>{});m.onclick=e=>e.stopPropagation();c.append(m)}
-if(laguP){const lb2=el('button','laguBar','🎵 '+laguP.name);lb2.onclick=e=>{e.stopPropagation();mainLagu(laguP.url,lb2)};c.append(lb2)}const acts=el('div','acts'),cnt=S.likes.filter(x=>x.post_id===p.id).length,liked=S.user&&S.likes.some(x=>x.post_id===p.id&&x.user_id===S.user.id);
+if(laguP){const lb2=el('button','laguBar','🎵 '+laguP.name);lb2.dataset.laguUrl=laguP.url;lb2.onclick=e=>{e.stopPropagation();laguSentuh=true;mainLagu(laguP.url,lb2)};c.append(lb2);setTimeout(()=>laguObs.observe(lb2),50)}const acts=el('div','acts'),cnt=S.likes.filter(x=>x.post_id===p.id).length,liked=S.user&&S.likes.some(x=>x.post_id===p.id&&x.user_id===S.user.id);
 const lb=el('button',liked?'on':'',(liked?'♥ ':'♡ ')+cnt);lb.onclick=e=>{e.stopPropagation();toggleLike(p.id)};acts.append(lb);
 if(!sub)acts.append(el('button','','💬 '+S.posts.filter(x=>x.parent_id===p.id).length));
 if(S.user&&S.user.id===p.user_id){const d=el('button','','Padam');d.onclick=e=>{e.stopPropagation();removePost(p.id)};acts.append(d)}
