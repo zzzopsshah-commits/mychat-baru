@@ -398,10 +398,10 @@ function addMsg(name,text){
 const d=el('div','callMsg');d.textContent=name+': '+text;
 $('callMsgs').append(d);$('callMsgs').scrollTop=99999}
 async function loadLives(){
-const{data,error}=await db.from('lives').select('*').eq('is_live',true).order('created_at',{ascending:false});
+const{data,error}=await db.from('lives').select('*').eq('is_live',true).gt('created_at',new Date(Date.now()-90000).toISOString()).order('created_at',{ascending:false});
 const box=$('liveList');box.replaceChildren();
 if(error){box.append(el('div','empty',error.message));return}
-let list=data;
+let list=[...new Map((data||[]).map(l=>[l.user_id,l])).values()];
 if(window.liveCountry)list=list.filter(l=>{try{return (JSON.parse(prof(l.user_id).bio||'{}').location||'').toLowerCase().includes(window.liveCountry)}catch(e){return false}});
 if(window.liveTab==='Recommend')list=[...list].sort(()=>Math.random()-.5);
 if(!list.length){box.append(el('div','empty',window.liveCountry?'Belum ada orang live dari negara ni':'Belum ada orang live'));return}
@@ -457,7 +457,7 @@ cPeer.on('open',async()=>{if(sudah||s!==sesi)return;sudah=true;
 await db.from('lives').update({is_live:false}).eq('user_id',S.user.id);
 const{data,error}=await db.from('lives').insert({user_id:S.user.id,title:'Live '+(mine()?.username||''),room:cRoom,is_live:true}).select().single();
 if(error)return say(error.message);
-myLive=data.id;$('liveM').classList.remove('show');
+myLive=data.id;clearInterval(window._liveBeat);window._liveBeat=setInterval(()=>{if(myLive)db.from('lives').update({created_at:new Date().toISOString()}).eq('id',myLive)},20000);$('liveM').classList.remove('show');
 $('callTop').replaceChildren();$('callMsgs').replaceChildren();
 openCall('🔴 Live kau',cStream,true);listenRoom()});
 cPeer.on('call',call=>{call.answer(cStream);
@@ -500,7 +500,7 @@ async function endCall(){
 sesi++;
 const wasHost=cHost,ch=cChan,pid=myPeerId;
 if(ch){try{await Promise.race([ch.send({type:'broadcast',event:wasHost?'end':'leave',payload:{id:pid}}),new Promise(r=>setTimeout(r,400))])}catch(e){}}
-if(wasHost&&myLive)await db.from('lives').update({is_live:false}).eq('id',myLive);
+clearInterval(window._liveBeat);if(wasHost&&myLive)await db.from('lives').update({is_live:false}).eq('id',myLive);
 myLive=null;cHost=false;cBusy=false;cViewer='';cCall=null;myPeerId='';
 if(cStream)cStream.getTracks().forEach(t=>t.stop());
 if(cPeer)cPeer.destroy();
@@ -509,7 +509,7 @@ cPeer=cStream=cChan=null;$('callVideo').srcObject=null;
 $('callScreen').classList.remove('show');wakeOff()}
 
 async function randomLive(){
-const{data,error}=await db.from('lives').select('*').eq('is_live',true).order('created_at',{ascending:false});
+const{data,error}=await db.from('lives').select('*').eq('is_live',true).gt('created_at',new Date(Date.now()-90000).toISOString()).order('created_at',{ascending:false});
 if(error)return say(error.message);
 const pool=(data||[]).filter(l=>!blocked.has(l.user_id)&&(!S.user||l.user_id!==S.user.id)&&(!curLive||l.id!==curLive.id));
 if(!pool.length){
