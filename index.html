@@ -897,6 +897,60 @@ if(ytPlayer&&ytPlayer.loadVideoById)ytPlayer.loadVideoById(v.id.videoId);else yt
 function ytStop(){ytBerhenti=true;if(ytPlayer&&ytPlayer.stopVideo)ytPlayer.stopVideo()}
 </script>
 
-  </body>
+  
+<!-- ANAK PANAH SATU + BUANG KOTAK KABUR -->
+<style>
+.noKotak,.noKotak *{background:transparent!important;background-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:none!important;box-shadow:none!important;outline:none!important}
+.noKotak{text-shadow:0 2px 8px rgba(0,0,0,.65)!important}
+#arrowOne{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99999;background:none;border:none;cursor:pointer;font-size:64px;font-weight:900;line-height:1;color:#fff;text-shadow:0 0 6px #fff,0 0 18px #fff,0 0 38px #cfefff;padding:0 24px;transition:transform .35s;-webkit-tap-highlight-color:transparent}
+#arrowOne.hide{transform:translateX(-50%) rotate(180deg)}
+.arrowHidden{display:none!important}
+</style>
+<script>
+(function(){
+  const names=['Live','YouTube','Radio','Wallpaper','Log keluar','Log masuk'];
+  function buangKotak(){
+    document.querySelectorAll('button,a,div').forEach(e=>{
+      const t=(e.textContent||'').trim().replace(/\s+/g,' ');
+      if(names.some(n=>t===n||t.endsWith(' '+n)) && e.children.length<=3){
+        e.classList.add('noKotak');
+        const p=e.parentElement;
+        if(p && (p.textContent||'').trim().replace(/\s+/g,' ')===t) p.classList.add('noKotak');
+      }
+    });
+  }
+  function buangLama(){
+    document.querySelectorAll('button,div').forEach(e=>{
+      const t=(e.textContent||'').trim();
+      if((t==='▼ ▲'||t==='▼▲') && e.children.length<3) e.remove();
+    });
+  }
+  buangKotak(); buangLama();
+  new MutationObserver(()=>{buangKotak();buangLama();}).observe(document.body,{childList:true,subtree:true});
+
+  document.getElementById('arrowOne')?.remove();
+  const btn=document.createElement('button');
+  btn.id='arrowOne'; btn.innerHTML='⌄';
+  document.body.appendChild(btn);
+  let show=true;
+  function targets(){
+    const all=[...names,'Belum ada siaran'];
+    let list=[];
+    document.querySelectorAll('button,a,div').forEach(e=>{
+      if(e.id==='arrowOne') return;
+      const t=(e.textContent||'').trim().replace(/\s+/g,' ');
+      if(all.some(n=>t===n||t.endsWith(' '+n)) && e.children.length<=3) list.push(e);
+    });
+    return list.filter(e=>!list.some(o=>o!==e && o.contains(e)));
+  }
+  btn.onclick=()=>{
+    show=!show;
+    btn.classList.toggle('hide',!show);
+    targets().forEach(e=>e.classList.toggle('arrowHidden',!show));
+  };
+})();
+</script>
+
+</body>
   
 </html>
