@@ -993,7 +993,16 @@ function ytStop(){ytBerhenti=true;if(ytPlayer&&ytPlayer.stopVideo)ytPlayer.stopV
     }
   }
   pasangBawah();
-  new MutationObserver(pasangBawah).observe(document.body,{childList:true,subtree:true});
+  function letakYtBawah(){
+    const w=document.getElementById('ytWrap');
+    const main=document.getElementById('main');
+    if(!w||!main||!w.classList.contains('mini')) return;
+    let box=document.getElementById('ytHomeBox');
+    if(!box){box=document.createElement('div');box.id='ytHomeBox';box.className='ytHomeBox';}
+    if(box.parentNode!==main || main.lastElementChild!==box) main.appendChild(box);
+  }
+  letakYtBawah();
+  new MutationObserver(()=>{pasangBawah();letakYtBawah();}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 
