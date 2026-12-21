@@ -110,7 +110,7 @@ nav button{background:none;border:0;color:var(--mut);font-size:11px;display:flex
 #callMsgs{display:flex;flex-direction:column;gap:6px;align-items:flex-start;bottom:132px;right:110px}
 .callMsg{background:rgba(0,0,0,.45);padding:6px 12px;border-radius:999px;color:#fff}
 
-.feedToggle{width:100%;border:1px solid var(--line);background:rgba(255,255,255,.14);backdrop-filter:blur(14px);color:#fff;border-radius:999px;padding:10px;font-weight:800;cursor:pointer}
+.feedToggle{display:block;width:auto;margin:4px auto 10px;padding:7px 20px!important;font-size:13px;border:1px solid var(--line);background:rgba(255,255,255,.14);backdrop-filter:blur(14px);color:#fff;border-radius:999px;padding:10px;font-weight:800;cursor:pointer}
 
 .ytPlay iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;margin-top:10px}
 .ytGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
@@ -523,7 +523,7 @@ const v=S.view;({home:()=>home(m),thread:()=>thread(m,v.id),search:()=>search(m)
 function home(m){const tabs=el('div','tabs');
 [['foryou','Untuk Anda'],['following','Mengikuti']].forEach(([k,l])=>{const b=el('button',S.mode===k?'on':'',l);b.onclick=()=>{S.mode=k;render()};tabs.append(b)});
 m.append(tabs);
-const ft=el('button','feedToggle',S.feedShow===false?'⌄ Keluar perkongsian awam':'⌃ Sembunyi perkongsian awam');
+const ft=el('button','feedToggle','▼ ▲');
 ft.onclick=()=>{S.feedShow=S.feedShow===false;render()};m.append(ft);
 if($('ytWrap')){const hb=el('div','ytHomeBox');hb.id='ytHomeBox';hb.style.cssText='width:min(66vw,250px);aspect-ratio:16/11;margin:10px auto';m.append(hb)}
 if(S.feedShow===false)return;
