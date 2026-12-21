@@ -512,7 +512,7 @@ d.append(el('b','',u.name||u.username),el('small','','@'+u.username));l.append(a
 l.onclick=()=>go({t:'profile',id:u.id});r.append(l);
 if(!S.user||S.user.id!==u.id){const f=isFollowing(u.id),b=el('button',f?'pill':'cta sm',f?'Mengikuti':'Ikut');b.onclick=()=>toggleFollow(u.id);r.append(b)}return r}
 const empty=t=>el('div','empty',t);
-function render(){if(S.view.t!=='search')ytKeKecil();const m=$('main');m.replaceChildren();
+function render(){if(S.view.t!=='home')ytKeKecil();const m=$('main');m.replaceChildren();
 document.querySelectorAll('#nav [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===S.view.t));
 const v=S.view;({home:()=>home(m),thread:()=>thread(m,v.id),search:()=>search(m),activity:()=>activity(m),chat:()=>chat(m),dm:()=>dm(m,v.id),profile:()=>profile(m,v.id)}[v.t]||(()=>home(m)))()}
 function home(m){const tabs=el('div','tabs');
@@ -520,7 +520,7 @@ function home(m){const tabs=el('div','tabs');
 S.mode='foryou';
 const ft=el('button','feedToggle','▼ ▲');
 ft.onclick=()=>{S.feedShow=S.feedShow===false;render()};m.append(ft);
-if($('ytWrap')){const hb=el('div','ytHomeBox');hb.id='ytHomeBox';hb.style.cssText='width:min(66vw,250px);aspect-ratio:16/11;margin:10px auto';m.append(hb)}
+ytDesk(m);
 if(S.feedShow===false)return;
 let list=S.posts.filter(x=>!x.parent_id);
 if(S.mode==='following'){if(!S.user)return m.append(empty('Log masuk dahulu'));list=list.filter(x=>x.user_id===S.user.id||isFollowing(x.user_id))}
@@ -529,7 +529,7 @@ function thread(m,id){const bk=el('button','back','← Kembali');bk.onclick=back
 const p=S.posts.find(x=>x.id===id);if(!p)return m.append(empty('Siaran dipadam'));
 m.append(card(p,true),composer('Tulis balasan…',p.id));
 S.posts.filter(x=>x.parent_id===p.id).reverse().forEach(r=>m.append(card(r,false)))}
-function search(m){
+function ytDesk(m){
 const yb=el('div','ytDesk');
 const yhead=el('div','ytHead'),ylogo=el('b','ytLogo','▶ YouTube'),yi=document.createElement('input');
 yi.placeholder='Cari';yi.className='ytSearch';const ybtn=el('button','ytGo','🔍');
@@ -560,7 +560,8 @@ ch.onclick=()=>{ychips.querySelectorAll('.ytChip').forEach(x=>x.classList.remove
 ytCari(n==='Semua'?'video popular malaysia':n)};ychips.append(ch)});
 ybtn.onclick=()=>ytCari(yi.value.trim());
 yi.onkeydown=e=>{if(e.key==='Enter')ybtn.onclick()};
-yb.append(yhead,ychips,yplay,ynow,ybar,yres);m.append(yb);ytKeBesar(yplay);ytCari('lagu melayu popular');
+yb.append(yhead,ychips,yplay,ynow,ybar,yres);m.append(yb);ytKeBesar(yplay);if(!ytList.length)ytCari('lagu melayu popular')}
+function search(m){
 const b=el('div','box'),i=document.createElement('input');i.placeholder='Cari nama pengguna';i.value=S.q;b.append(i);m.append(b);
 const res=el('div');m.append(res);const fill=()=>{res.replaceChildren();const q=S.q.toLowerCase();
 const list=Object.values(S.profiles).filter(u=>!q||u.username.toLowerCase().includes(q)||(u.name||'').toLowerCase().includes(q));
