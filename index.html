@@ -512,15 +512,14 @@ d.append(el('b','',u.name||u.username),el('small','','@'+u.username));l.append(a
 l.onclick=()=>go({t:'profile',id:u.id});r.append(l);
 if(!S.user||S.user.id!==u.id){const f=isFollowing(u.id),b=el('button',f?'pill':'cta sm',f?'Mengikuti':'Ikut');b.onclick=()=>toggleFollow(u.id);r.append(b)}return r}
 const empty=t=>el('div','empty',t);
-function render(){if(S.view.t!=='home')ytKeKecil();const m=$('main');m.replaceChildren();
+function render(){if(S.view.t!=='youtube')ytKeKecil();const m=$('main');m.replaceChildren();
 document.querySelectorAll('#nav [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===S.view.t));
-const v=S.view;({home:()=>home(m),thread:()=>thread(m,v.id),search:()=>search(m),activity:()=>activity(m),chat:()=>chat(m),dm:()=>dm(m,v.id),profile:()=>profile(m,v.id)}[v.t]||(()=>home(m)))()}
+const v=S.view;({home:()=>home(m),thread:()=>thread(m,v.id),search:()=>search(m),youtube:()=>ytDesk(m),activity:()=>activity(m),chat:()=>chat(m),dm:()=>dm(m,v.id),profile:()=>profile(m,v.id)}[v.t]||(()=>home(m)))()}
 function home(m){const tabs=el('div','tabs');
 [['foryou','Untuk Anda'],['following','Mengikuti']].forEach(([k,l])=>{const b=el('button',S.mode===k?'on':'',l);b.onclick=()=>{S.mode=k;render()};tabs.append(b)});
 S.mode='foryou';
 const ft=el('button','feedToggle','▼ ▲');
 ft.onclick=()=>{S.feedShow=S.feedShow===false;render()};m.append(ft);
-ytDesk(m);
 if(S.feedShow===false)return;
 let list=S.posts.filter(x=>!x.parent_id);
 if(S.mode==='following'){if(!S.user)return m.append(empty('Log masuk dahulu'));list=list.filter(x=>x.user_id===S.user.id||isFollowing(x.user_id))}
@@ -846,7 +845,7 @@ refreshUser();
 
 /* ===== YOUTUBE BESAR, KELUAR HOME KECIL BAWAH ANAK PANAH, PLAY TERUS ===== */
 let ytPlayer=null,ytList=[],ytIdx=0,ytBerhenti=false,ytBox=null;
-document.addEventListener('click',e=>{if(e.target.closest('#ytBtn')){S.view={t:'search'};S.hist=[];render()}});
+document.addEventListener('click',e=>{if(e.target.closest('#ytBtn')){S.view={t:'youtube'};S.hist=[];render()}});
 function ytWrapBuat(){
 let w=$('ytWrap');if(w)return w;
 w=el('div','ytWrap');w.id='ytWrap';
