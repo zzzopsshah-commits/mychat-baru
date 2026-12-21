@@ -122,9 +122,34 @@ try{const d=await b2Call({action:'put',filename:file.name});
 const r=await fetch(d.uploadUrl,{method:'PUT',body:file,headers:{'Content-Type':file.type||'application/octet-stream'}});
 if(!r.ok)throw new Error('Backblaze upload gagal '+r.status);
 return 'b2:'+d.key}catch(e){say(e.message||'Upload gagal');return null}}
-async function sendPost(content,parent,file){let media_url='',media_type='';
+
+const LAGU=[1,2,3,4,5,6,7,8,9,10].map(i=>({name:['Chill Vibes','Happy Day','Night Drive','Love Song','Party Beat','Sad Piano','Rock Energy','Morning','Dream','Dance'][i-1]+' - MyChat',url:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-'+i+'.mp3'}));
+let laguAudio=null,laguBtn=null;
+function mainLagu(url,btn){if(laguAudio&&laguBtn===btn&&!laguAudio.paused){laguAudio.pause();btn.textContent=btn.textContent.replace('⏸','🎵');return}
+ if(laguAudio)laguAudio.pause();if(laguBtn)laguBtn.textContent=laguBtn.textContent.replace('⏸','🎵');
+ b2Url(url).then(u=>{laguAudio=new Audio(u);laguAudio.loop=true;laguBtn=btn;laguAudio.play();btn.textContent=btn.textContent.replace('🎵','⏸')}).catch(()=>say('Lagu tak boleh main'))}
+function pilihLagu(onPick){const lama=document.getElementById('laguModal');if(lama)lama.remove();
+ const m=el('div','laguModal');m.id='laguModal';const box=el('div','laguBox');
+ box.append(el('h2','','🎵 Pilih Lagu'));
+ const cari=document.createElement('input');cari.placeholder='Cari lagu…';cari.className='laguCari';box.append(cari);
+ const list=el('div','laguList');box.append(list);
+ function lukis(q=''){list.replaceChildren();LAGU.filter(x=>x.name.toLowerCase().includes(q.toLowerCase())).forEach(x=>{
+  const r=el('div','laguRow'),play=el('button','laguPlay','▶'),nm=el('div','laguName',x.name),use=el('button','cta sm','Guna');
+  play.onclick=()=>mainLagu(x.url,play);use.onclick=()=>{if(laguAudio)laguAudio.pause();onPick(x);m.remove()};
+  r.append(play,nm,use);list.append(r)})}
+ lukis();cari.oninput=()=>lukis(cari.value);
+ const up=document.createElement('input');up.type='file';up.accept='audio/*';up.style.display='none';
+ const upBtn=el('button','pick','⬆ Upload lagu sendiri MP3');upBtn.onclick=()=>up.click();
+ up.onchange=async()=>{if(!up.files[0])return;upBtn.textContent='Upload lagu…';const u=await uploadFile(up.files[0]);
+  if(u){onPick({name:up.files[0].name.replace(/\.[^.]+$/,''),url:u});m.remove()}else upBtn.textContent='⬆ Upload lagu sendiri MP3'};
+ const tutup=el('button','pick','Tutup');tutup.onclick=()=>{if(laguAudio)laguAudio.pause();m.remove()};
+ box.append(up,upBtn,tutup);m.append(box);m.onclick=e=>{if(e.target===m)m.remove()};document.body.append(m)}
+const stLagu=document.createElement('style');stLagu.textContent=`.laguModal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;display:flex;align-items:flex-end;justify-content:center}.laguBox{background:rgba(20,20,30,.95);backdrop-filter:blur(16px);color:#fff;width:100%;max-width:520px;max-height:85vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px;display:flex;flex-direction:column;gap:10px}.laguCari{padding:12px;border-radius:14px;border:0;font-size:16px}.laguRow{display:flex;align-items:center;gap:10px;padding:10px;background:rgba(255,255,255,.08);border-radius:16px;margin-bottom:8px}.laguName{flex:1;font-size:14px}.laguPlay{width:42px;height:42px;border-radius:50%;border:0;background:#fe2c55;color:#fff;font-size:16px}.laguBar{margin-top:8px;background:rgba(0,0,0,.35);color:#fff;border:0;border-radius:999px;padding:8px 12px;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.laguPilih{font-size:13px;color:#fff;background:rgba(254,44,85,.85);border-radius:999px;padding:7px 11px;margin-top:8px;display:inline-block}`;
+document.head.append(stLagu);
+
+async function sendPost(content,parent,file,lagu){let media_url='',media_type='';
 if(file){say('Upload…');media_url=await uploadFile(file);if(!media_url)return false;media_type=file.type.startsWith('video')?'video':'image'}
-const{error}=await db.from('posts').insert({user_id:S.user.id,content:content.trim()||' ',parent_id:parent||null,media_url,media_type});
+let isi=content.trim()||' ';if(lagu)isi+='\n[[LAGU:'+encodeURIComponent(lagu.name)+'|'+encodeURIComponent(lagu.url)+']]';const{error}=await db.from('posts').insert({user_id:S.user.id,content:isi,parent_id:parent||null,media_url,media_type});
 if(error){say(error.message);return false}return true}
 async function toggleLike(id){if(!S.user)return needLogin();const liked=S.likes.some(x=>x.post_id===id&&x.user_id===S.user.id);
 const r=liked?await db.from('likes').delete().eq('post_id',id).eq('user_id',S.user.id):await db.from('likes').insert({post_id:id,user_id:S.user.id});
@@ -135,24 +160,24 @@ r.error?say(r.error.message):load()}
 async function removePost(id){if(!confirm('Padam siaran ini?'))return;const{error}=await db.from('posts').delete().eq('id',id);
 if(error)return say(error.message);if(S.view.t==='thread'&&S.view.id===id)back();else load();say('Dipadam')}
 function composer(ph,parent,onDone){const b=el('div','box'),t=document.createElement('textarea');t.placeholder=ph;t.maxLength=500;
-let chosen=null;const prev=el('div'),row=el('div','row'),n=el('span','','0/500'),btn=el('button','cta',parent?'Balas':'Siar');btn.disabled=true;
+let chosen=null,chosenLagu=null;const prev=el('div'),row=el('div','row'),n=el('span','','0/500'),btn=el('button','cta',parent?'Balas':'Siar');btn.disabled=true;
 function pick(label,accept){const f=document.createElement('input');f.type='file';f.accept=accept;f.style.display='none';
 const p=el('button','pick',label);p.onclick=()=>{if(!S.user)return needLogin();f.click()};
 f.onchange=()=>{if(!f.files[0])return;chosen=f.files[0];prev.replaceChildren(el('div','','✓ '+chosen.name.slice(0,28)));
 const m=document.createElement(chosen.type.startsWith('video')?'video':'img');m.className='prev';m.src=URL.createObjectURL(chosen);if(m.tagName==='VIDEO')m.controls=true;prev.append(m);btn.disabled=false};
 b.append(f);return p}
-t.oninput=()=>{n.textContent=t.value.length+'/500';btn.disabled=!t.value.trim()&&!chosen};
+t.oninput=()=>{n.textContent=t.value.length+'/500';btn.disabled=!t.value.trim()&&!chosen&&!chosenLagu};
 btn.onclick=async()=>{if(!S.user)return needLogin();btn.disabled=true;btn.textContent='Tunggu…';
-if(await sendPost(t.value,parent,chosen)){t.value='';chosen=null;prev.replaceChildren();n.textContent='0/500';if(onDone)onDone();load()}
+if(await sendPost(t.value,parent,chosen,chosenLagu)){t.value='';chosen=null;chosenLagu=null;prev.replaceChildren();n.textContent='0/500';if(onDone)onDone();load()}
 btn.textContent=parent?'Balas':'Siar'};
-row.append(pick('🖼 Gambar','image/*'),pick('🎥 Video','video/*'),n,btn);b.append(t,prev,row);return b}
+const laguB=el('button','pick','🎵 Lagu');laguB.onclick=()=>{if(!S.user)return needLogin();pilihLagu(x=>{chosenLagu=x;btn.disabled=false;let s=prev.querySelector('.laguPilih');if(!s){s=el('div','laguPilih');prev.append(s)}s.textContent='🎵 '+x.name+'  ✕';s.onclick=()=>{chosenLagu=null;s.remove()}})};row.append(pick('🖼 Gambar','image/*'),pick('🎥 Video','video/*'),laguB,n,btn);b.append(t,prev,row);return b}
 function card(p,sub){const c=el('div','post'+(sub?' sub':'')),a=prof(p.user_id),who=el('div','who'),nm=el('b','',a.name||a.username);
 nm.onclick=e=>{e.stopPropagation();go({t:'profile',id:p.user_id})};
 who.append(avatar(a),nm,el('span','','@'+a.username+' · '+ago(p.created_at)));c.append(who);
-if(p.content.trim())c.append(el('div','txt',p.content));
+let isiP=p.content,laguP=null;const mm=isiP.match(/\[\[LAGU:([^|]+)\|([^\]]+)\]\]/);if(mm){laguP={name:decodeURIComponent(mm[1]),url:decodeURIComponent(mm[2])};isiP=isiP.replace(mm[0],'').trim()}if(isiP.trim())c.append(el('div','txt',isiP));
 if(p.media_url){const m=document.createElement(p.media_type==='video'?'video':'img');if(p.media_type==='video'){m.controls=true;m.playsInline=true}
 m.className='media';b2Url(p.media_url).then(u=>m.src=u).catch(()=>{});m.onclick=e=>e.stopPropagation();c.append(m)}
-const acts=el('div','acts'),cnt=S.likes.filter(x=>x.post_id===p.id).length,liked=S.user&&S.likes.some(x=>x.post_id===p.id&&x.user_id===S.user.id);
+if(laguP){const lb2=el('button','laguBar','🎵 '+laguP.name);lb2.onclick=e=>{e.stopPropagation();mainLagu(laguP.url,lb2)};c.append(lb2)}const acts=el('div','acts'),cnt=S.likes.filter(x=>x.post_id===p.id).length,liked=S.user&&S.likes.some(x=>x.post_id===p.id&&x.user_id===S.user.id);
 const lb=el('button',liked?'on':'',(liked?'♥ ':'♡ ')+cnt);lb.onclick=e=>{e.stopPropagation();toggleLike(p.id)};acts.append(lb);
 if(!sub)acts.append(el('button','','💬 '+S.posts.filter(x=>x.parent_id===p.id).length));
 if(S.user&&S.user.id===p.user_id){const d=el('button','','Padam');d.onclick=e=>{e.stopPropagation();removePost(p.id)};acts.append(d)}
