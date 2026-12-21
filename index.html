@@ -168,7 +168,7 @@ nav button{background:none;border:0;color:var(--mut);font-size:11px;display:flex
 .ytHomeBox{width:min(66vw,250px);aspect-ratio:16/11;margin:10px auto}
 .ytWrap.mini .ytMp3{display:none}
 .ytHomeBox{width:min(66vw,250px)!important;aspect-ratio:16/11!important;margin:10px auto!important}
-.ytWrap.mini{width:min(52vw,200px)!important;left:50%!important;transform:translateX(-50%)!important;top:64px!important;bottom:auto!important}
+.ytWrap.mini{width:min(52vw,200px)!important}
 
 /* ===== LOGIN BARU ===== */
 #authM{align-items:flex-start;overflow-y:auto;padding:96px 16px 28px;backdrop-filter:none;-webkit-backdrop-filter:none;
@@ -1026,7 +1026,7 @@ function ytStop(){ytBerhenti=true;if(ytPlayer&&ytPlayer.stopVideo)ytPlayer.stopV
           w.style.transform='none';w.style.bottom='auto';
           const x=Math.max(0,Math.min(innerWidth-w.offsetWidth,ev.clientX-dx));
           const y=Math.max(0,Math.min(innerHeight-w.offsetHeight,ev.clientY-dy));
-          w.style.left=x+'px'; w.style.top=y+'px';
+          w.style.setProperty('left',x+'px','important');w.style.setProperty('top',y+'px','important');w.style.setProperty('transform','none','important');w.style.setProperty('bottom','auto','important');
         }
         function lepas(){
           if(timer)clearTimeout(timer);
