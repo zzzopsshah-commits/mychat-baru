@@ -855,7 +855,7 @@ const bPause=el('button','','⏸'),bNext=el('button','','⏭'),bOff=el('button',
 bPause.onclick=()=>{if(!ytPlayer)return;if(ytPlayer.getPlayerState()===1){ytPlayer.pauseVideo();bPause.textContent='▶'}else{ytBerhenti=false;ytPlayer.playVideo();bPause.textContent='⏸'}};
 bNext.onclick=()=>ytMain(ytIdx+1);
 bOff.onclick=()=>{ytStop();w.remove();ytPlayer=null;render()};
-bar.append(tt,bPause,bNext,bOff);
+const seret=el('span','ytSeret','✥');bar.append(seret,tt,bPause,bNext,bOff);
 w.append(holder,bar);document.body.append(w);return w}
 function ytBuatPlayer(){
 const holder=$('ytHolder');if(!holder||!ytList[ytIdx])return;
@@ -930,6 +930,8 @@ function ytStop(){ytBerhenti=true;if(ytPlayer&&ytPlayer.stopVideo)ytPlayer.stopV
 .ytWrap.mini .ytMiniBar{touch-action:none;cursor:grab}
 .ytWrap.mini .ytMiniBar:active{cursor:grabbing}
 .ytSeret{flex:none;font-size:20px;line-height:1;color:#7df9ff;padding:6px 8px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:rgba(255,255,255,.12)}
+.ytWrap{position:fixed}.ytSeretVideo{display:none;position:absolute;top:0;left:0;right:0;aspect-ratio:16/9;z-index:5;touch-action:none;background:transparent}
+.ytWrap.mini .ytSeretVideo{display:block}
 .arrowHidden{display:none!important}
 </style>
 <script>
@@ -999,37 +1001,50 @@ function ytStop(){ytBerhenti=true;if(ytPlayer&&ytPlayer.stopVideo)ytPlayer.stopV
   function letakYtBawah(){
     document.getElementById('ytHomeBox')?.remove();
     const w=document.getElementById('ytWrap');
-    if(!w || w.dataset.drag) return;
+    if(!w) return;
     const bar=w.querySelector('.ytMiniBar');
     if(!bar) return;
     if(!bar.querySelector('.ytSeret')){
       const h=document.createElement('span');h.className='ytSeret';h.textContent='✥';
       bar.prepend(h);
     }
+    let lapis=w.querySelector('.ytSeretVideo');
+    if(!lapis){lapis=document.createElement('div');lapis.className='ytSeretVideo';w.appendChild(lapis);}
+    if(w.dataset.drag) return;
     w.dataset.drag='1';
-    bar.addEventListener('pointerdown',e=>{
-      if(e.target.closest('button')) return;
-      if(!w.classList.contains('mini')) return;
-      const r=w.getBoundingClientRect();
-      const dx=e.clientX-r.left, dy=e.clientY-r.top;
-      w.style.transform='none';
-      w.style.left=r.left+'px'; w.style.top=r.top+'px'; w.style.bottom='auto';
-      bar.setPointerCapture(e.pointerId);
-      function gerak(ev){
-        const x=Math.max(0,Math.min(innerWidth-w.offsetWidth,ev.clientX-dx));
-        const y=Math.max(0,Math.min(innerHeight-w.offsetHeight,ev.clientY-dy));
-        w.style.left=x+'px'; w.style.top=y+'px';
-      }
-      function lepas(){
-        bar.removeEventListener('pointermove',gerak);
-        bar.removeEventListener('pointerup',lepas);
-        bar.removeEventListener('pointercancel',lepas);
-      }
-      bar.addEventListener('pointermove',gerak);
-      bar.addEventListener('pointerup',lepas);
-      bar.addEventListener('pointercancel',lepas);
-      e.preventDefault();
-    });
+    function pasangSeret(el,tekanLama){
+      el.addEventListener('pointerdown',e=>{
+        if(e.target.closest && e.target.closest('button')) return;
+        if(!w.classList.contains('mini')) return;
+        const r=w.getBoundingClientRect();
+        const dx=e.clientX-r.left, dy=e.clientY-r.top;
+        let aktif=!tekanLama, mula=Date.now();
+        const timer=tekanLama?setTimeout(()=>{aktif=true;if(navigator.vibrate)navigator.vibrate(30);},350):null;
+        try{el.setPointerCapture(e.pointerId);}catch(_){}
+        function gerak(ev){
+          if(!aktif) return;
+          w.style.transform='none';w.style.bottom='auto';
+          const x=Math.max(0,Math.min(innerWidth-w.offsetWidth,ev.clientX-dx));
+          const y=Math.max(0,Math.min(innerHeight-w.offsetHeight,ev.clientY-dy));
+          w.style.left=x+'px'; w.style.top=y+'px';
+        }
+        function lepas(){
+          if(timer)clearTimeout(timer);
+          el.removeEventListener('pointermove',gerak);
+          el.removeEventListener('pointerup',lepas);
+          el.removeEventListener('pointercancel',lepas);
+          if(tekanLama && !aktif && Date.now()-mula<350){
+            const b=bar.querySelectorAll('button')[0]; if(b)b.click();
+          }
+        }
+        el.addEventListener('pointermove',gerak);
+        el.addEventListener('pointerup',lepas);
+        el.addEventListener('pointercancel',lepas);
+        e.preventDefault();
+      });
+    }
+    pasangSeret(bar,false);
+    pasangSeret(lapis,true);
   }
   letakYtBawah();
   new MutationObserver(()=>{pasangBawah();letakYtBawah();}).observe(document.body,{childList:true,subtree:true});
