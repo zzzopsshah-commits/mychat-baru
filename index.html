@@ -918,6 +918,10 @@ function ytStop(){ytBerhenti=true;if(ytPlayer&&ytPlayer.stopVideo)ytPlayer.stopV
 @keyframes pasirAtas{0%{transform:scaleY(1)}85%,100%{transform:scaleY(.08)}}
 @keyframes pasirBawah{0%{transform:scaleY(.08)}85%,100%{transform:scaleY(1)}}
 @keyframes aliran{to{stroke-dashoffset:-6}}
+.feedToggle.tekan svg{animation:jamTurun .7s ease forwards}
+.feedToggle.tekanBalik svg{animation:jamTurunBalik .7s ease forwards}
+@keyframes jamTurun{0%{transform:translateY(0) rotate(0)}45%{transform:translateY(14px) rotate(90deg)}75%{transform:translateY(14px) rotate(180deg)}100%{transform:translateY(0) rotate(180deg)}}
+@keyframes jamTurunBalik{0%{transform:translateY(0) rotate(180deg)}45%{transform:translateY(14px) rotate(270deg)}75%{transform:translateY(14px) rotate(360deg)}100%{transform:translateY(0) rotate(360deg)}}
 .arrowHidden{display:none!important}
 </style>
 <script>
@@ -948,31 +952,32 @@ function ytStop(){ytBerhenti=true;if(ytPlayer&&ytPlayer.stopVideo)ytPlayer.stopV
   if(btn){
     btn.removeAttribute('onclick');
     btn.innerHTML=archerSVG;
-    let show=!document.getElementById('topMenu')?.classList.contains('sembunyi');
-    let programmatic=false;
-    btn.classList.toggle('hide',!show);
-    function toggleBoth(){
-      show=!show;
-      document.getElementById('topMenu')?.classList.toggle('sembunyi',!show);
-      btn.classList.toggle('hide',!show);
-      const ft=document.querySelector('.feedToggle');
-      if(ft){ programmatic=true; ft.click(); programmatic=false; pasangBawah(); }
-    }
-    btn.onclick=toggleBoth;
-    function pasangBawah(){
-      const ft=document.querySelector('.feedToggle');
-      if(!ft || ft.dataset.archer) return;
-      ft.dataset.archer='1';
-      ft.innerHTML=hourglassSVG;
-      ft.addEventListener('click',e=>{
-        if(programmatic) return;
-        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-        toggleBoth();
-      },true);
-    }
-    pasangBawah();
-    new MutationObserver(pasangBawah).observe(document.body,{childList:true,subtree:true});
+    let showAtas=!document.getElementById('topMenu')?.classList.contains('sembunyi');
+    btn.classList.toggle('hide',!showAtas);
+    btn.onclick=()=>{
+      showAtas=!showAtas;
+      document.getElementById('topMenu')?.classList.toggle('sembunyi',!showAtas);
+      btn.classList.toggle('hide',!showAtas);
+    };
   }
+  let bawahTerbalik=false,bawahBaruTekan=false;
+  document.addEventListener('click',e=>{
+    if(e.target.closest('.feedToggle')){bawahTerbalik=!bawahTerbalik;bawahBaruTekan=true;}
+  },true);
+  function pasangBawah(){
+    const ft=document.querySelector('.feedToggle');
+    if(!ft || ft.dataset.jamPasir) return;
+    ft.dataset.jamPasir='1';
+    ft.innerHTML=hourglassSVG;
+    if(bawahBaruTekan){
+      ft.classList.add(bawahTerbalik?'tekan':'tekanBalik');
+      bawahBaruTekan=false;
+    }else if(bawahTerbalik){
+      ft.querySelector('svg').style.transform='rotate(180deg)';
+    }
+  }
+  pasangBawah();
+  new MutationObserver(pasangBawah).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 
