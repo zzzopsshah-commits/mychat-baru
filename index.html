@@ -168,7 +168,7 @@ nav button{background:none;border:0;color:var(--mut);font-size:11px;display:flex
 .ytHomeBox{width:min(66vw,250px);aspect-ratio:16/11;margin:10px auto}
 .ytWrap.mini .ytMp3{display:none}
 .ytHomeBox{width:min(66vw,250px)!important;aspect-ratio:16/11!important;margin:10px auto!important}
-.ytWrap.mini{width:min(66vw,250px)!important;left:50%!important;transform:translateX(-50%)!important}
+.ytWrap.mini{width:min(52vw,200px)!important;left:50%!important;transform:translateX(-50%)!important;top:64px!important;bottom:auto!important}
 
 /* ===== LOGIN BARU ===== */
 #authM{align-items:flex-start;overflow-y:auto;padding:96px 16px 28px;backdrop-filter:none;-webkit-backdrop-filter:none;
@@ -845,7 +845,7 @@ refreshUser();
 
 /* ===== YOUTUBE BESAR, KELUAR HOME KECIL BAWAH ANAK PANAH, PLAY TERUS ===== */
 let ytPlayer=null,ytList=[],ytIdx=0,ytBerhenti=false,ytBox=null;
-document.addEventListener('click',e=>{if(e.target.closest('#ytBtn')){S.view={t:'youtube'};S.hist=[];render()}});
+document.addEventListener('click',e=>{if(e.target.closest('#ytBtn')){const tm=document.getElementById('topMenu');if(tm)tm.classList.add('sembunyi');S.view={t:'youtube'};S.hist=[];render()}});
 function ytWrapBuat(){
 let w=$('ytWrap');if(w)return w;
 w=el('div','ytWrap');w.id='ytWrap';
@@ -878,7 +878,7 @@ function ytKeKecil(){
 const w=$('ytWrap');if(!w||!ytList.length)return;
 w.classList.add('mini');
 if(w.parentNode!==document.body)document.body.append(w);
-w.style.cssText='position:fixed;z-index:9999;width:min(66vw,250px);left:50%;transform:translateX(-50%);bottom:96px;height:auto;background:#000;border-radius:16px;overflow:hidden';
+w.style.cssText='position:fixed;z-index:9999;width:min(52vw,200px);left:50%;transform:translateX(-50%);top:64px;bottom:auto;height:auto;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.7)';
 const hd=$('ytHolder');if(hd)hd.style.cssText='width:100%;aspect-ratio:16/9';ytSusun()}
 function ytKeBesar(yplay){
 const w=ytWrapBuat();ytBox=yplay;w.classList.remove('mini');
