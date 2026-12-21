@@ -133,11 +133,22 @@ function pilihLagu(onPick){const lama=document.getElementById('laguModal');if(la
  box.append(el('h2','','🎵 Pilih Lagu'));
  const cari=document.createElement('input');cari.placeholder='Cari lagu…';cari.className='laguCari';box.append(cari);
  const list=el('div','laguList');box.append(list);
- function lukis(q=''){list.replaceChildren();LAGU.filter(x=>x.name.toLowerCase().includes(q.toLowerCase())).forEach(x=>{
-  const r=el('div','laguRow'),play=el('button','laguPlay','▶'),nm=el('div','laguName',x.name),use=el('button','cta sm','Guna');
+ function baris(x){const r=el('div','laguRow'),play=el('button','laguPlay','▶'),nm=el('div','laguName',x.name),use=el('button','cta sm','Guna');
+  if(x.img){const im=document.createElement('img');im.src=x.img;im.style.cssText='width:44px;height:44px;border-radius:10px;object-fit:cover';r.append(im)}
   play.onclick=()=>mainLagu(x.url,play);use.onclick=()=>{if(laguAudio)laguAudio.pause();onPick(x);m.remove()};
-  r.append(play,nm,use);list.append(r)})}
- lukis();cari.oninput=()=>lukis(cari.value);
+  r.append(play,nm,use);list.append(r)}
+ function lukis(q=''){list.replaceChildren();LAGU.filter(x=>x.name.toLowerCase().includes(q.toLowerCase())).forEach(baris)}
+ let timer=null;
+ async function cariLagu(q){if(q.trim().length<2){lukis(q);return}
+  list.replaceChildren(el('div','laguName','Mencari lagu…'));
+  try{const r=await fetch('https://itunes.apple.com/search?term='+encodeURIComponent(q)+'&media=music&entity=song&limit=25');
+   const j=await r.json();list.replaceChildren();
+   const hasil=(j.results||[]).filter(x=>x.previewUrl);
+   if(!hasil.length)return list.append(el('div','laguName','Tak jumpa lagu tu'));
+   hasil.forEach(x=>baris({name:x.trackName+' - '+x.artistName,url:x.previewUrl,img:x.artworkUrl100}));
+  }catch(e){list.replaceChildren(el('div','laguName','Search gagal, cuba lagi'))}}
+ lukis();cari.placeholder='Cari lagu sebenar… contoh Bruno Mars';
+ cari.oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>cariLagu(cari.value),600)};
  const up=document.createElement('input');up.type='file';up.accept='audio/*';up.style.display='none';
  const upBtn=el('button','pick','⬆ Upload lagu sendiri MP3');upBtn.onclick=()=>up.click();
  up.onchange=async()=>{if(!up.files[0])return;upBtn.textContent='Upload lagu…';const u=await uploadFile(up.files[0]);
