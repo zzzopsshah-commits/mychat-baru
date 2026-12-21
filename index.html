@@ -929,6 +929,7 @@ function ytStop(){ytBerhenti=true;if(ytPlayer&&ytPlayer.stopVideo)ytPlayer.stopV
 #nav .plus{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:none!important;box-shadow:none!important;color:#fff!important;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .ytWrap.mini .ytMiniBar{touch-action:none;cursor:grab}
 .ytWrap.mini .ytMiniBar:active{cursor:grabbing}
+.ytSeret{flex:none;font-size:20px;line-height:1;color:#7df9ff;padding:6px 8px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:rgba(255,255,255,.12)}
 .arrowHidden{display:none!important}
 </style>
 <script>
@@ -1001,6 +1002,10 @@ function ytStop(){ytBerhenti=true;if(ytPlayer&&ytPlayer.stopVideo)ytPlayer.stopV
     if(!w || w.dataset.drag) return;
     const bar=w.querySelector('.ytMiniBar');
     if(!bar) return;
+    if(!bar.querySelector('.ytSeret')){
+      const h=document.createElement('span');h.className='ytSeret';h.textContent='✥';
+      bar.prepend(h);
+    }
     w.dataset.drag='1';
     bar.addEventListener('pointerdown',e=>{
       if(e.target.closest('button')) return;
