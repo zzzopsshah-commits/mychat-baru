@@ -179,7 +179,8 @@ r.error?say(r.error.message):load()}
 async function removePost(id){if(!confirm('Padam siaran ini?'))return;const{error}=await db.from('posts').delete().eq('id',id);
 if(error)return say(error.message);if(S.view.t==='thread'&&S.view.id===id)back();else load();say('Dipadam')}
 
-function balutVideo(m){const w=el('div');w.style.cssText='position:relative;display:block';m.muted=true;m.addEventListener('click',()=>{if(m.paused){m.muted=false;m.play().catch(()=>{})}else m.pause()});w.append(m);return w}
+const vidObs=new IntersectionObserver(es=>{es.forEach(e=>{const m=e.target;if(e.isIntersecting&&e.intersectionRatio>0.6){if(S.user&&!$('authM').classList.contains('show')){document.querySelectorAll('video.media').forEach(v=>{if(v!==m)v.pause()});m.muted=!laguSentuh;m.play().catch(()=>{m.muted=true;m.play().catch(()=>{})})}}else m.pause()})},{threshold:[0,0.6,1]});
+function balutVideo(m,auto){const w=el('div');w.style.cssText='position:relative;display:block';m.muted=true;m.addEventListener('click',()=>{if(m.paused){m.muted=false;m.play().catch(()=>{})}else m.pause()});w.append(m);if(auto){m.loop=true;setTimeout(()=>vidObs.observe(m),50)}return w}
 function composer(ph,parent,onDone){const b=el('div','box'),t=document.createElement('textarea');t.placeholder=ph;t.maxLength=500;
 let chosen=null,chosenLagu=null;const prev=el('div'),row=el('div','row'),n=el('span','','0/500'),btn=el('button','cta',parent?'Balas':'Siar');btn.disabled=true;
 function pick(label,accept){const f=document.createElement('input');f.type='file';f.accept=accept;f.style.display='none';
@@ -197,7 +198,7 @@ nm.onclick=e=>{e.stopPropagation();go({t:'profile',id:p.user_id})};
 who.append(avatar(a),nm,el('span','','@'+a.username+' · '+ago(p.created_at)));c.append(who);
 let isiP=p.content,laguP=null;const mm=isiP.match(/\[\[LAGU:([^|]+)\|([^\]]+)\]\]/);if(mm){laguP={name:decodeURIComponent(mm[1]),url:decodeURIComponent(mm[2])};isiP=isiP.replace(mm[0],'').trim()}if(isiP.trim())c.append(el('div','txt',isiP));
 if(p.media_url){const m=document.createElement(p.media_type==='video'?'video':'img');if(p.media_type==='video'){m.controls=true;m.playsInline=true;m.preload='metadata'}
-m.className='media';b2Url(p.media_url).then(u=>{m.src=u;if(p.media_type==='video')m.load()}).catch(()=>{if(!p.media_url.startsWith('b2:'))m.src=p.media_url});m.onclick=e=>e.stopPropagation();c.append(p.media_type==='video'?balutVideo(m):m)}
+m.className='media';b2Url(p.media_url).then(u=>{m.src=u;if(p.media_type==='video')m.load()}).catch(()=>{if(!p.media_url.startsWith('b2:'))m.src=p.media_url});m.onclick=e=>e.stopPropagation();c.append(p.media_type==='video'?balutVideo(m,true):m)}
 if(laguP){const lb2=el('button','laguBar','🎵 '+laguP.name);lb2.dataset.laguUrl=laguP.url;lb2.onclick=e=>{e.stopPropagation();laguSentuh=true;mainLagu(laguP.url,lb2)};c.append(lb2);setTimeout(()=>laguObs.observe(lb2),50)}const acts=el('div','acts'),cnt=S.likes.filter(x=>x.post_id===p.id).length,liked=S.user&&S.likes.some(x=>x.post_id===p.id&&x.user_id===S.user.id);
 const lb=el('button',liked?'on':'',(liked?'♥ ':'♡ ')+cnt);lb.onclick=e=>{e.stopPropagation();toggleLike(p.id)};acts.append(lb);
 if(!sub)acts.append(el('button','','💬 '+S.posts.filter(x=>x.parent_id===p.id).length));
