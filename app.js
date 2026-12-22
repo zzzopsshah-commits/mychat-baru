@@ -50,7 +50,8 @@ if(!r.data.session){r=await db.auth.signInWithPassword({email,password});if(r.er
 S.user=r.data.user;$('me').textContent='Log keluar';$('authM').classList.remove('show');say('Berjaya log masuk');await load();
 if(!mine())refreshUser()}
 if($('login'))$('login').onclick=()=>auth('login');if($('signup'))$('signup').onclick=()=>auth('signup');
-if($('me'))$('me').onclick=async()=>{if(!S.user)return openM('authM');await db.auth.signOut();S.user=null;$('me').textContent='Log masuk';S.hist=[];S.view={t:'home'};applyWall('');say('Telah log keluar');render()};
+function hentiBunyi(){try{if(laguAudio)laguAudio.pause()}catch(e){}try{radioAudio.pause();radioAudio.removeAttribute('src');radioAudio.load()}catch(e){}try{ytStop()}catch(e){}document.querySelectorAll('audio,video').forEach(m=>{try{m.pause()}catch(e){}})}
+if($('me'))$('me').onclick=async()=>{hentiBunyi();if(!S.user)return openM('authM');try{await endCall()}catch(e){}await db.auth.signOut();S.user=null;$('me').textContent='Log masuk';S.hist=[];S.view={t:'home'};applyWall('');say('Telah log keluar');render()};
 
 /* ===== SKRIN LOGIN BARU (guna auth() asal di atas) ===== */
 function lgMsg(m){const B={'Invalid login credentials':'Emel atau kata laluan salah','Email not confirmed':'Sahkan emel anda dahulu, semak peti masuk','User already registered':'Emel ini sudah didaftar, cuba log masuk','Password should be at least 6 characters':'Kata laluan minimum 6 aksara'};return B[m]||m}
@@ -135,7 +136,7 @@ function mainLagu(url,btn){if(laguAudio&&laguBtn===btn&&!laguAudio.paused){laguA
  b2Url(url).then(u=>{laguAudio=new Audio(u);laguAudio.loop=true;laguBtn=btn;laguAudio.play();btn.textContent=btn.textContent.replace('🎵','⏸')}).catch(()=>say('Lagu tak boleh main'))}
 
 let laguSentuh=false;document.addEventListener('pointerdown',()=>laguSentuh=true,{once:true});
-const laguObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>0.6){if(laguSentuh&&laguBtn!==e.target)mainLagu(e.target.dataset.laguUrl,e.target)}else if(laguBtn===e.target&&laguAudio&&!laguAudio.paused){laguAudio.pause();e.target.textContent=e.target.textContent.replace('⏸','🎵');laguBtn=null}})},{threshold:[0,0.6,1]});
+const laguObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>0.6){if(laguSentuh&&S.user&&!$('authM').classList.contains('show')&&laguBtn!==e.target)mainLagu(e.target.dataset.laguUrl,e.target)}else if(laguBtn===e.target&&laguAudio&&!laguAudio.paused){laguAudio.pause();e.target.textContent=e.target.textContent.replace('⏸','🎵');laguBtn=null}})},{threshold:[0,0.6,1]});
 function pilihLagu(onPick){const lama=document.getElementById('laguModal');if(lama)lama.remove();
  const m=el('div','laguModal');m.id='laguModal';const box=el('div','laguBox');
  box.append(el('h2','','🎵 Pilih Lagu'));
