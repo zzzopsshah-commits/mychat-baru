@@ -122,9 +122,8 @@ async function b2Url(v){if(!v||!v.startsWith('b2:'))return v;const k=v.slice(3);
 async function uploadFile(file){if(file.size>50*1024*1024){say('Fail lebih 50MB');return null}
 for(let cuba=1;cuba<=3;cuba++){try{say('Upload Backblaze… cuba '+cuba);
 const namaSelamat=Date.now()+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-const d=await b2Call({action:'put',filename:namaSelamat});
-const r=await fetch(d.uploadUrl,{method:'PUT',body:new Blob([file])});
-if(!r.ok)throw new Error('Backblaze tolak '+r.status+' '+(await r.text()).slice(0,120));return 'b2:'+d.key}catch(e){if(cuba<3)await new Promise(r=>setTimeout(r,1200));else window._b2err=e.message||'Failed to fetch'}}
+const{data:d,error:fe}=await db.functions.invoke('b2-upload',{body:file,headers:{'x-filename':namaSelamat}});
+if(fe)throw fe;if(!d||!d.key)throw new Error((d&&d.error)||'B2 tak bagi key');return 'b2:'+d.key}catch(e){if(cuba<3)await new Promise(r=>setTimeout(r,1200));else window._b2err=e.message||'Failed to fetch'}}
 try{say('B2 gagal: '+window._b2err);await new Promise(r=>setTimeout(r,4000));say('Cuba Supabase…');const ext=(file.name.split('.').pop()||'bin').toLowerCase(),path=S.user.id+'/'+Date.now()+'.'+ext;
 const{error}=await db.storage.from('media').upload(path,file);if(error)throw error;
 return db.storage.from('media').getPublicUrl(path).data.publicUrl}catch(e){say('Upload gagal dua-dua: '+(e.message||e));return null}}
