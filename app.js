@@ -711,3 +711,4 @@ function ytStop(){ytBerhenti=true;if(ytPlayer&&ytPlayer.stopVideo)ytPlayer.stopV
   letakYtBawah();
   new MutationObserver(()=>{pasangBawah();letakYtBawah();}).observe(document.body,{childList:true,subtree:true});
 })();
+setInterval(()=>{const b=document.getElementById('btnApk');if(b)b.style.display=S.user?'none':''},500);
