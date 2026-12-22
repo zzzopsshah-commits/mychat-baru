@@ -119,7 +119,7 @@ setInterval(()=>{if(['chat','dm'].includes(S.view.t))live()},4000);
 const B2C={};
 async function b2Call(body){const{data,error}=await db.functions.invoke('b2-upload',{body});if(error)throw error;return data}
 async function b2Url(v){if(!v||!v.startsWith('b2:'))return v;const k=v.slice(3);if(!B2C[k])B2C[k]=(await b2Call({action:'get',key:k})).url;return B2C[k]}
-async function uploadFile(file){if(file.size>50*1024*1024){say('Fail lebih 50MB');return null}
+async function uploadFile(file){if(file.size>500*1024*1024){say('Fail lebih 500MB');return null}
 for(let cuba=1;cuba<=3;cuba++){try{say('Upload Backblaze… cuba '+cuba);
 const namaSelamat=Date.now()+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
 const{data:d,error:fe}=await db.functions.invoke('b2-upload',{body:file,headers:{'x-filename':namaSelamat}});
@@ -134,7 +134,7 @@ function mainLagu(url,btn){if(laguAudio&&laguBtn===btn&&!laguAudio.paused){laguA
  if(laguAudio)laguAudio.pause();if(laguBtn)laguBtn.textContent=laguBtn.textContent.replace('⏸','🎵');
  b2Url(url).then(u=>{laguAudio=new Audio(u);laguAudio.loop=true;laguBtn=btn;laguAudio.play();btn.textContent=btn.textContent.replace('🎵','⏸')}).catch(()=>say('Lagu tak boleh main'))}
 
-let laguSentuh=false;document.addEventListener('pointerdown',()=>laguSentuh=true,{once:true});
+let laguSentuh=false;document.addEventListener('pointerdown',()=>{laguSentuh=true;document.querySelectorAll('video.media').forEach(v=>{if(!v.paused)v.muted=false})},{once:true});
 const laguObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>0.6){if(laguSentuh&&S.user&&!$('authM').classList.contains('show')&&laguBtn!==e.target)mainLagu(e.target.dataset.laguUrl,e.target)}else if(laguBtn===e.target&&laguAudio&&!laguAudio.paused){laguAudio.pause();e.target.textContent=e.target.textContent.replace('⏸','🎵');laguBtn=null}})},{threshold:[0,0.6,1]});
 function pilihLagu(onPick){const lama=document.getElementById('laguModal');if(lama)lama.remove();
  const m=el('div','laguModal');m.id='laguModal';const box=el('div','laguBox');
@@ -180,7 +180,7 @@ async function removePost(id){if(!confirm('Padam siaran ini?'))return;const{erro
 if(error)return say(error.message);if(S.view.t==='thread'&&S.view.id===id)back();else load();say('Dipadam')}
 
 const vidObs=new IntersectionObserver(es=>{es.forEach(e=>{const m=e.target;if(e.isIntersecting&&e.intersectionRatio>0.6){if(S.user&&!$('authM').classList.contains('show')){document.querySelectorAll('video.media').forEach(v=>{if(v!==m)v.pause()});m.muted=!laguSentuh;m.play().catch(()=>{m.muted=true;m.play().catch(()=>{})})}}else m.pause()})},{threshold:[0,0.6,1]});
-function balutVideo(m,auto){const w=el('div');w.style.cssText='position:relative;display:block';m.muted=true;m.addEventListener('click',()=>{if(m.paused){m.muted=false;m.play().catch(()=>{})}else m.pause()});w.append(m);if(auto){m.loop=true;setTimeout(()=>vidObs.observe(m),50)}return w}
+function balutVideo(m,auto){const w=el('div');w.style.cssText='position:relative;display:block';m.muted=true;m.addEventListener('click',()=>{laguSentuh=true;if(m.paused){m.muted=false;m.play().catch(()=>{})}else if(m.muted)m.muted=false;else m.pause()});w.append(m);if(auto){m.loop=true;setTimeout(()=>vidObs.observe(m),50)}return w}
 function composer(ph,parent,onDone){const b=el('div','box'),t=document.createElement('textarea');t.placeholder=ph;t.maxLength=500;
 let chosen=null,chosenLagu=null;const prev=el('div'),row=el('div','row'),n=el('span','','0/500'),btn=el('button','cta',parent?'Balas':'Siar');btn.disabled=true;
 function pick(label,accept){const f=document.createElement('input');f.type='file';f.accept=accept;f.style.display='none';
