@@ -21,7 +21,25 @@ document.head.appendChild(css);
 
 let rec,chunks=[],startAt=0,transcript="",recog=null;
 const fmt=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
-const getSB=()=>window.sb||window.supabaseClient||window._supabase||null;
+let _sbCache=null;
+async function getSB(){
+  if(_sbCache)return _sbCache;
+  const cands=[window.sb,window.supabaseClient,window._supabase,window.client,window.db,window.mySupabase];
+  for(const c of cands){if(c&&c.storage&&c.from){_sbCache=c;return c;}}
+  for(const k in window){try{const c=window[k];if(c&&typeof c==='object'&&c.storage&&c.from&&c.auth){_sbCache=c;return c;}}catch(e){}}
+  // const dalam app.js tak masuk window, jadi baca app.js dan buat client sendiri guna config sama
+  try{
+    const txt=await (await fetch('app.js',{cache:'no-store'})).text();
+    const url=(txt.match(/https:\/\/[a-z0-9]+\.supabase\.co/)||[])[0];
+    const key=(txt.match(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/)||[])[0];
+    if(url&&key&&window.supabase&&window.supabase.createClient){
+      _sbCache=window.supabase.createClient(url,key);return _sbCache;
+    }
+    if(!window.supabase)alert('Library Supabase tak load');
+    else alert('Config Supabase dalam app.js tak jumpa');
+  }catch(e){alert('Tak dapat baca app.js: '+e.message)}
+  return null;
+}
 
 window.renderVoice=function(url,duration,text){
   duration=duration||3;
@@ -74,8 +92,8 @@ window.startVoiceComment=async function(btn,onDone){
 
 window.hantarKomenSuara=function(btn){
   startVoiceComment(btn,async(blob,duration,text)=>{
-    const sb=getSB();
-    if(!sb){alert("Supabase tak jumpa. Pastikan code Supabase lama load dulu sebelum voice-comment.js");return;}
+    const sb=await getSB();
+    if(!sb)return;
     const name="voice/"+Date.now()+".webm";
     const up=await sb.storage.from("posts").upload(name,blob,{contentType:"audio/webm"});
     if(up.error){alert("Gagal upload suara: "+up.error.message);return;}
