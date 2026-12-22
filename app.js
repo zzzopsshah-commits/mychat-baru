@@ -119,9 +119,26 @@ setInterval(()=>{if(['chat','dm'].includes(S.view.t))live()},4000);
 const B2C={};
 async function b2Call(body){const{data,error}=await db.functions.invoke('b2-upload',{body});if(error)throw error;return data}
 async function b2Url(v){if(!v||!v.startsWith('b2:'))return v;const k=v.slice(3);if(!B2C[k])B2C[k]=(await b2Call({action:'get',key:k})).url;return B2C[k]}
+
+async function uploadBesar(file,nama){
+const mula=await b2Call({action:'multi-start',filename:nama});
+const key=mula.key,uploadId=mula.uploadId,saiz=10*1024*1024,parts=[];
+const jumlah=Math.ceil(file.size/saiz);
+for(let i=0;i<jumlah;i++){
+say('Upload Backblaze… bahagian '+(i+1)+'/'+jumlah);
+const p=await b2Call({action:'multi-part',key,uploadId,partNumber:i+1});
+const r=await fetch(p.url,{method:'PUT',body:file.slice(i*saiz,(i+1)*saiz)});
+if(!r.ok)throw new Error('Bahagian '+(i+1)+' tolak '+r.status);
+const etag=r.headers.get('etag')||r.headers.get('ETag');
+if(!etag)throw new Error('ETag tak nampak, CORS');
+parts.push({partNumber:i+1,etag});}
+await b2Call({action:'multi-complete',key,uploadId,parts});
+return 'b2:'+key}
+
 async function uploadFile(file){if(file.size>500*1024*1024){say('Fail lebih 500MB');return null}
 for(let cuba=1;cuba<=3;cuba++){try{say('Upload Backblaze… cuba '+cuba);
 const namaSelamat=Date.now()+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+if(file.size>20*1024*1024)return await uploadBesar(file,namaSelamat);
 const{data:d,error:fe}=await db.functions.invoke('b2-upload',{body:file,headers:{'x-filename':namaSelamat}});
 if(fe){let m=fe.message;try{const j=await fe.context.json();if(j.error)m=j.error}catch(_){}throw new Error(m)}if(!d||!d.key)throw new Error((d&&d.error)||'B2 tak bagi key');return 'b2:'+d.key}catch(e){if(cuba<3)await new Promise(r=>setTimeout(r,1200));else window._b2err=e.message||'Failed to fetch'}}
 try{say('B2 gagal: '+window._b2err);await new Promise(r=>setTimeout(r,4000));say('Cuba Supabase…');const ext=(file.name.split('.').pop()||'bin').toLowerCase(),path=S.user.id+'/'+Date.now()+'.'+ext;
