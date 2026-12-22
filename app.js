@@ -50,8 +50,7 @@ if(!r.data.session){r=await db.auth.signInWithPassword({email,password});if(r.er
 S.user=r.data.user;$('me').textContent='Log keluar';$('authM').classList.remove('show');say('Berjaya log masuk');await load();
 if(!mine())refreshUser()}
 if($('login'))$('login').onclick=()=>auth('login');if($('signup'))$('signup').onclick=()=>auth('signup');
-function hentiBunyi(){try{if(laguAudio)laguAudio.pause()}catch(e){}try{radioAudio.pause();radioAudio.removeAttribute('src');radioAudio.load()}catch(e){}try{ytStop()}catch(e){}document.querySelectorAll('audio,video').forEach(m=>{try{m.pause()}catch(e){}})}
-if($('me'))$('me').onclick=async()=>{hentiBunyi();if(!S.user)return openM('authM');try{await endCall()}catch(e){}await db.auth.signOut();S.user=null;$('me').textContent='Log masuk';S.hist=[];S.view={t:'home'};applyWall('');say('Telah log keluar');render()};
+if($('me'))$('me').onclick=async()=>{if(!S.user)return openM('authM');await db.auth.signOut();S.user=null;$('me').textContent='Log masuk';S.hist=[];S.view={t:'home'};applyWall('');say('Telah log keluar');render()};
 
 /* ===== SKRIN LOGIN BARU (guna auth() asal di atas) ===== */
 function lgMsg(m){const B={'Invalid login credentials':'Emel atau kata laluan salah','Email not confirmed':'Sahkan emel anda dahulu, semak peti masuk','User already registered':'Emel ini sudah didaftar, cuba log masuk','Password should be at least 6 characters':'Kata laluan minimum 6 aksara'};return B[m]||m}
@@ -136,7 +135,7 @@ function mainLagu(url,btn){if(laguAudio&&laguBtn===btn&&!laguAudio.paused){laguA
  b2Url(url).then(u=>{laguAudio=new Audio(u);laguAudio.loop=true;laguBtn=btn;laguAudio.play();btn.textContent=btn.textContent.replace('🎵','⏸')}).catch(()=>say('Lagu tak boleh main'))}
 
 let laguSentuh=false;document.addEventListener('pointerdown',()=>laguSentuh=true,{once:true});
-const laguObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>0.6){if(laguSentuh&&S.user&&!$('authM').classList.contains('show')&&laguBtn!==e.target)mainLagu(e.target.dataset.laguUrl,e.target)}else if(laguBtn===e.target&&laguAudio&&!laguAudio.paused){laguAudio.pause();e.target.textContent=e.target.textContent.replace('⏸','🎵');laguBtn=null}})},{threshold:[0,0.6,1]});
+const laguObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>0.6){if(S.user&&laguSentuh&&laguBtn!==e.target)mainLagu(e.target.dataset.laguUrl,e.target)}else if(laguBtn===e.target&&laguAudio&&!laguAudio.paused){laguAudio.pause();e.target.textContent=e.target.textContent.replace('⏸','🎵');laguBtn=null}})},{threshold:[0,0.6,1]});
 function pilihLagu(onPick){const lama=document.getElementById('laguModal');if(lama)lama.remove();
  const m=el('div','laguModal');m.id='laguModal';const box=el('div','laguBox');
  box.append(el('h2','','🎵 Pilih Lagu'));
@@ -399,10 +398,10 @@ function addMsg(name,text){
 const d=el('div','callMsg');d.textContent=name+': '+text;
 $('callMsgs').append(d);$('callMsgs').scrollTop=99999}
 async function loadLives(){
-const{data,error}=await db.from('lives').select('*').eq('is_live',true).gt('created_at',new Date(Date.now()-90000).toISOString()).order('created_at',{ascending:false});
+const{data,error}=await db.from('lives').select('*').eq('is_live',true).order('created_at',{ascending:false});
 const box=$('liveList');box.replaceChildren();
 if(error){box.append(el('div','empty',error.message));return}
-let list=[...new Map((data||[]).map(l=>[l.user_id,l])).values()];
+let list=data;
 if(window.liveCountry)list=list.filter(l=>{try{return (JSON.parse(prof(l.user_id).bio||'{}').location||'').toLowerCase().includes(window.liveCountry)}catch(e){return false}});
 if(window.liveTab==='Recommend')list=[...list].sort(()=>Math.random()-.5);
 if(!list.length){box.append(el('div','empty',window.liveCountry?'Belum ada orang live dari negara ni':'Belum ada orang live'));return}
@@ -458,7 +457,7 @@ cPeer.on('open',async()=>{if(sudah||s!==sesi)return;sudah=true;
 await db.from('lives').update({is_live:false}).eq('user_id',S.user.id);
 const{data,error}=await db.from('lives').insert({user_id:S.user.id,title:'Live '+(mine()?.username||''),room:cRoom,is_live:true}).select().single();
 if(error)return say(error.message);
-myLive=data.id;clearInterval(window._liveBeat);window._liveBeat=setInterval(()=>{if(myLive)db.from('lives').update({created_at:new Date().toISOString()}).eq('id',myLive)},20000);$('liveM').classList.remove('show');
+myLive=data.id;$('liveM').classList.remove('show');
 $('callTop').replaceChildren();$('callMsgs').replaceChildren();
 openCall('🔴 Live kau',cStream,true);listenRoom()});
 cPeer.on('call',call=>{call.answer(cStream);
@@ -501,7 +500,7 @@ async function endCall(){
 sesi++;
 const wasHost=cHost,ch=cChan,pid=myPeerId;
 if(ch){try{await Promise.race([ch.send({type:'broadcast',event:wasHost?'end':'leave',payload:{id:pid}}),new Promise(r=>setTimeout(r,400))])}catch(e){}}
-clearInterval(window._liveBeat);if(wasHost&&myLive)await db.from('lives').update({is_live:false}).eq('id',myLive);
+if(wasHost&&myLive)await db.from('lives').update({is_live:false}).eq('id',myLive);
 myLive=null;cHost=false;cBusy=false;cViewer='';cCall=null;myPeerId='';
 if(cStream)cStream.getTracks().forEach(t=>t.stop());
 if(cPeer)cPeer.destroy();
@@ -510,7 +509,7 @@ cPeer=cStream=cChan=null;$('callVideo').srcObject=null;
 $('callScreen').classList.remove('show');wakeOff()}
 
 async function randomLive(){
-const{data,error}=await db.from('lives').select('*').eq('is_live',true).gt('created_at',new Date(Date.now()-90000).toISOString()).order('created_at',{ascending:false});
+const{data,error}=await db.from('lives').select('*').eq('is_live',true).order('created_at',{ascending:false});
 if(error)return say(error.message);
 const pool=(data||[]).filter(l=>!blocked.has(l.user_id)&&(!S.user||l.user_id!==S.user.id)&&(!curLive||l.id!==curLive.id));
 if(!pool.length){
