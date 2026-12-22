@@ -13,7 +13,7 @@ css.textContent=`
 .wave i.on{background:#111}
 .voiceTime{font-weight:600;color:#111}
 .voiceText{background:rgba(255,255,255,.65);backdrop-filter:blur(12px);border-radius:18px;padding:10px 14px;margin-top:6px;max-width:320px;line-height:1.4;color:#222}
-#btnVoiceRec{border:0;border-radius:50%;width:44px;height:44px;background:rgba(255,255,255,.85);font-size:20px;cursor:pointer;flex-shrink:0}
+#btnVoiceRec{border:0;border-radius:50%;width:40px;height:40px;background:rgba(255,255,255,.85);font-size:20px;cursor:pointer;flex-shrink:0}
 #btnVoiceRec.rec{background:#ff2d55;color:#fff;animation:vpulse 1s infinite}
 @keyframes vpulse{50%{transform:scale(1.12)}}
 `;
@@ -92,12 +92,14 @@ window.hantarKomenSuara=function(btn){
 /* Auto letak butang mic sebelah kotak komen */
 function pasangButang(){
   if(document.getElementById("btnVoiceRec"))return;
-  const input=document.querySelector('input[placeholder*="komen" i],input[placeholder*="comment" i],textarea[placeholder*="komen" i],#commentInput,#komenInput,#inputKomen');
+  const input=document.querySelector('input[placeholder*="balasan" i],textarea[placeholder*="balasan" i],input[placeholder*="komen" i],input[placeholder*="comment" i],textarea[placeholder*="komen" i],#commentInput,#komenInput,#inputKomen');
   if(!input)return;
   const b=document.createElement("button");
   b.id="btnVoiceRec";b.type="button";b.textContent="\uD83C\uDFA4";
   b.onclick=()=>hantarKomenSuara(b);
-  input.parentNode.insertBefore(b,input.nextSibling);
+  const balas=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='Balas');
+  if(balas&&balas.parentNode){balas.parentNode.insertBefore(b,balas);}
+  else{input.parentNode.insertBefore(b,input.nextSibling);}
 }
 setInterval(pasangButang,1000);
 pasangButang();
