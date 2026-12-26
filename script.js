@@ -1308,8 +1308,7 @@ function pasang(){
 new MutationObserver(pasang).observe(document.body,{childList:true,subtree:true});
 pasang();
 })();
-/* ===== PUSH NOTIFICATION ===== */
-;(function(){
+;(function(){return;
 if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))return;
 let uid="",sibuk=false;
 const b=el("button","cta","🔔 Hidupkan notifikasi");
@@ -1350,7 +1349,7 @@ setInterval(async()=>{
 },1000);
 })();
 /* ===== PUSH NOTIFICATION ===== */
-;(function(){
+;(function(){return;
 if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))return;
 let uid="",sibuk=false;
 const b=el("button","cta","🔔 Hidupkan notifikasi");
@@ -1389,4 +1388,151 @@ setInterval(async()=>{
   }catch(e){b.style.display=uid?"":"none"}
   sibuk=false;
 },1000);
+})();
+/* ===== LOCENG NOTIFIKASI + PUSH ===== */
+;(function(){
+let uid="",saluran=null,senarai=[],dikenal=null,sibuk=false,lagi=false,masa,bunyiCtx;
+const kunciBaca=()=>"mychat_notif_"+uid;
+const bacaPada=()=>{try{return +localStorage.getItem(kunciBaca())||Date.now()-864e5}catch(e){return Date.now()-864e5}};
+const nama=id=>{const p=prof(id);return p.name||p.username};
+const putih=x=>{x.style.setProperty("background","#fff","important");[x,...x.querySelectorAll("*")].forEach(y=>{y.style.setProperty("color","#111","important");y.style.setProperty("-webkit-text-fill-color","#111","important")})};
+
+const loceng=el("button","","🔔");loceng.id="btnNotif";
+loceng.style.cssText="position:fixed;top:10px;right:10px;z-index:9000;font-size:24px;padding:6px 10px;border:0;display:none";
+const kira=el("span","");
+kira.style.cssText="position:absolute;top:0;right:0;min-width:18px;border-radius:9px;font-size:11px;font-weight:700;background:#fe2c55";
+loceng.append(kira);document.body.append(loceng);
+
+document.addEventListener("pointerdown",()=>{
+  try{bunyiCtx=bunyiCtx||new AudioContext();bunyiCtx.resume()}catch(e){}
+},true);
+function bunyi(){
+  try{
+    const o=bunyiCtx.createOscillator(),g=bunyiCtx.createGain();
+    o.frequency.value=880;g.gain.value=0.15;o.connect(g);g.connect(bunyiCtx.destination);
+    o.start();o.stop(bunyiCtx.currentTime+0.2);
+  }catch(e){}
+  if(navigator.vibrate)navigator.vibrate(150);
+}
+
+function lencana(){
+  const n=senarai.filter(x=>x.at>bacaPada()).length;
+  kira.textContent=n>99?"99+":n;
+  kira.style.display=n?"":"none";
+}
+
+function banner(x){
+  document.getElementById("notifBar")?.remove();
+  const b=el("div","","🔔 "+nama(x.u)+" "+x.teks);b.id="notifBar";
+  b.style.cssText="position:fixed;top:12px;left:12px;right:12px;z-index:2147483647;padding:14px;border-radius:16px";
+  putih(b);
+  b.onclick=()=>{b.remove();go(x.pergi)};
+  document.body.append(b);bunyi();
+  clearTimeout(masa);masa=setTimeout(()=>b.remove(),5000);
+}
+
+async function ambil(){
+  if(!uid)return;
+  if(sibuk){lagi=true;return}
+  sibuk=true;
+  const saya=uid;
+  try{
+    const{data:pos}=await db.from("posts").select("id").eq("user_id",saya).order("created_at",{ascending:false}).limit(100);
+    const ids=(pos||[]).map(p=>p.id);
+    const kosong=Promise.resolve({data:[]});
+    const hasil=await Promise.all([
+      db.from("messages").select("*").eq("receiver_id",saya).order("created_at",{ascending:false}).limit(30),
+      ids.length?db.from("likes").select("*").in("post_id",ids).neq("user_id",saya):kosong,
+      ids.length?db.from("posts").select("*").in("parent_id",ids).neq("user_id",saya).order("created_at",{ascending:false}).limit(30):kosong,
+      db.from("follows").select("*").eq("following_id",saya),
+      db.from("bilik").select("*").neq("user_id",saya).order("created_at",{ascending:false}).limit(10),
+      ids.length?db.from("taik").select("*").in("post_id",ids.map(String)).neq("user_id",saya):kosong
+    ]);
+    if(saya!==uid)return;
+    const[m,l,c,f,b,t]=hasil.map(r=>r.data||[]);
+    const item=(k,u,teks,at,pergi)=>({k,u,teks,at:at?+new Date(at):0,pergi});
+    senarai=[
+      ...m.map(x=>item("M"+x.id,x.sender_id,"hantar mesej 💬",x.created_at,{t:"dm",id:x.sender_id})),
+      ...l.map(x=>item("L"+x.post_id+x.user_id,x.user_id,"suka siaran awak ❤️",x.created_at,{t:"thread",id:x.post_id})),
+      ...c.map(x=>item("C"+x.id,x.user_id,"komen siaran awak 📝",x.created_at,{t:"thread",id:x.parent_id})),
+      ...f.map(x=>item("F"+x.follower_id,x.follower_id,"mula ikut awak ➕",x.created_at,{t:"profile",id:x.follower_id})),
+      ...b.filter(x=>!String(x.content||"").includes("[[LIVE]]")).map(x=>item("B"+x.id,x.user_id,"hantar mesej di Bilik",x.created_at,{t:"bilik"})),
+      ...t.map(x=>item("T"+x.post_id+x.user_id,x.user_id,"bagi 💩 kat siaran awak",x.created_at,{t:"thread",id:ids.find(i=>String(i)===String(x.post_id))}))
+    ].sort((a,z)=>z.at-a.at);
+    if(dikenal){
+      const baru=senarai.find(x=>!dikenal.has(x.k)&&!(S.view.t===x.pergi.t&&["dm","bilik"].includes(x.pergi.t)&&S.view.id===x.pergi.id));
+      if(baru)banner(baru);
+    }else dikenal=new Set;
+    senarai.forEach(x=>dikenal.add(x.k));
+    lencana();
+  }finally{
+    sibuk=false;
+    if(lagi){lagi=false;ambil()}
+  }
+}
+
+const bolehPush="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+async function daftarPush(){
+  const reg=await navigator.serviceWorker.register("sw.js");
+  await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub){
+    const{data,error}=await db.functions.invoke("bright-service",{method:"GET"});
+    if(error)throw error;
+    const k=Uint8Array.from(atob(data.key.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+    sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});
+  }
+  const{error}=await db.rpc("simpan_push",{data:sub.toJSON()});
+  if(error)throw error;
+}
+async function hidupkanPush(){
+  if(!bolehPush||Notification.permission==="denied")return;
+  const baru=Notification.permission!=="granted";
+  try{
+    if(baru&&await Notification.requestPermission()!=="granted")return;
+    await daftarPush();
+    if(baru)say("Notifikasi dihidupkan");
+  }catch(e){say("Notifikasi gagal: "+e.message)}
+}
+async function matikanPush(){
+  try{
+    const reg=await navigator.serviceWorker.getRegistration();
+    const sub=reg&&await reg.pushManager.getSubscription();
+    if(sub)await sub.unsubscribe();
+  }catch(e){}
+}
+
+loceng.onclick=()=>{
+  hidupkanPush();
+  const m=el("div","laguModal"),k=el("div","laguBox"),isi=el("div","laguList"),tutup=el("button","","Tutup");
+  const lama=bacaPada();
+  senarai.slice(0,60).forEach(x=>{
+    const r=el("div","",(x.at>lama?"🔴 ":"")+nama(x.u)+" "+x.teks+(x.at?" · "+ago(x.at):""));
+    r.style.cssText="padding:12px;margin-bottom:6px;border-radius:14px";
+    r.onclick=()=>{m.remove();go(x.pergi)};
+    isi.append(r);
+  });
+  if(!senarai.length)isi.append(el("div","","Belum ada notifikasi"));
+  tutup.onclick=()=>m.remove();
+  k.append(el("h2","","🔔 Notifikasi"),isi,tutup);m.append(k);document.body.append(m);
+  try{localStorage.setItem(kunciBaca(),Date.now())}catch(e){}
+  lencana();
+};
+
+function semak(){
+  const baru=S.user?S.user.id:"";
+  if(baru===uid)return;
+  if(saluran)db.removeChannel(saluran);
+  saluran=null;uid=baru;senarai=[];dikenal=null;
+  loceng.style.display=uid?"":"none";
+  if(!uid){if(bolehPush)matikanPush();return}
+  if(bolehPush&&Notification.permission==="granted")daftarPush().catch(()=>{});
+  saluran=db.channel("notif-"+uid);
+  ["messages","likes","posts","follows","bilik","taik"].forEach(table=>
+    saluran.on("postgres_changes",{event:"INSERT",schema:"public",table},()=>ambil()));
+  saluran.subscribe();
+  ambil();
+}
+setInterval(semak,1000);
+setInterval(ambil,20000);
 })();
