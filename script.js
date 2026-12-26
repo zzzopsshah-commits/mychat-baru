@@ -1536,16 +1536,3 @@ function semak(){
 setInterval(semak,1000);
 setInterval(ambil,20000);
 })();
-;(function(){
-  setInterval(function(){
-    var loceng=document.getElementById("btnNotif");
-    var senarai=document.getElementById("topMenu");
-    if(!loceng||!senarai)return;
-    if(senarai.firstElementChild!==loceng)senarai.prepend(loceng);
-    loceng.style.position="relative";
-    loceng.style.top="auto";
-    loceng.style.right="auto";
-    loceng.style.margin="0 auto";
-    if(loceng.style.display!=="none")loceng.style.display="block";
-  },500);
-})();
