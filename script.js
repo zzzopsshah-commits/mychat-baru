@@ -1308,3 +1308,44 @@ function pasang(){
 new MutationObserver(pasang).observe(document.body,{childList:true,subtree:true});
 pasang();
 })();
+/* ===== PUSH NOTIFICATION ===== */
+;(function(){
+if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))return;
+let uid="",sibuk=false;
+const b=el("button","cta","🔔 Hidupkan notifikasi");
+b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:130px;z-index:9000;display:none";
+document.body.append(b);
+async function daftar(){
+  const reg=await navigator.serviceWorker.register("sw.js");
+  await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub){
+    const{data,error}=await db.functions.invoke("push",{method:"GET"});
+    if(error)throw error;
+    const k=Uint8Array.from(atob(data.key.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+    sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});
+  }
+  const{error}=await db.rpc("simpan_push",{data:sub.toJSON()});
+  if(error)throw error;
+}
+b.onclick=async()=>{
+  try{
+    if(await Notification.requestPermission()!=="granted")return say("Benarkan notifikasi dalam Settings telefon");
+    await daftar();b.style.display="none";say("Notifikasi dihidupkan");
+  }catch(e){say("Notifikasi gagal: "+e.message)}
+};
+setInterval(async()=>{
+  const baru=S.user?S.user.id:"";
+  if(baru===uid||sibuk)return;
+  sibuk=true;uid=baru;b.style.display="none";
+  try{
+    if(!uid){
+      const reg=await navigator.serviceWorker.getRegistration();
+      const sub=reg&&await reg.pushManager.getSubscription();
+      if(sub)await sub.unsubscribe();
+    }else if(Notification.permission==="granted")await daftar();
+    else b.style.display="";
+  }catch(e){b.style.display=uid?"":"none"}
+  sibuk=false;
+},1000);
+})();
