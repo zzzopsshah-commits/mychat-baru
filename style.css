@@ -234,3 +234,36 @@ transition:background-color 600000s 0s,color 600000s 0s}
 #btnApk{left:50%!important;right:auto!important;transform:translateX(-50%)!important;bottom:18px!important;white-space:nowrap!important}
 #menuArrow,.feedToggle{display:block;margin:6px auto;padding:8px 28px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;font-size:14px;cursor:pointer;backdrop-filter:blur(14px)}
 .feedToggle{padding:6px 24px;font-size:18px;line-height:1}
+/* ===== LOGO SIARAN BAGI NAMPAK SEMUA ===== */
+#siaranBaru button,
+.siaran-baru button,
+.modal button,
+.sheet button{
+  opacity:1 !important;
+  color:#fff !important;
+  background:rgba(255,255,255,.08) !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+  border:none !important;
+  box-shadow:none !important;
+  text-shadow:0 2px 8px #000,0 0 4px #000 !important;
+  font-size:28px !important;
+  line-height:1 !important;
+  width:56px !important;
+  height:56px !important;
+  border-radius:50% !important;
+}
+
+#siaranBaru button *,
+.siaran-baru button *,
+.modal button *,
+.sheet button *{
+  opacity:1 !important;
+  color:#fff !important;
+  fill:#fff !important;
+  stroke:#fff !important;
+  filter:drop-shadow(0 2px 6px #000) !important;
+  font-size:28px !important;
+  width:30px !important;
+  height:30px !important;
+}
