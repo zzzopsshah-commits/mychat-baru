@@ -1442,3 +1442,51 @@ A+" .sheet *{text-shadow:0 1px 4px rgba(0,0,0,.9)!important}"+
 "#main .feedToggle:not(#_a#_b#_c#_d#_e#_f){position:relative!important;z-index:4!important;margin-top:-28px!important}";
 document.head.appendChild(st);
 })();
+/* ===== BETULKAN BUTANG PLAY LAGU ===== */
+(function(){
+  let butangSemasa = null;
+
+  document.addEventListener('click', function(e){
+    const btn = e.target.closest('button,div,span');
+    if(!btn) return;
+
+    const teks = btn.textContent.trim();
+    if(teks !== '▶' && teks !== '⏸' && teks !== '❚❚') return;
+
+    /* Kalau lagu ni tengah main, tekan lagi = berhenti */
+    if(butangSemasa === btn){
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+
+      document.querySelectorAll('audio').forEach(a=>{
+        a.pause();
+        a.currentTime = 0;
+      });
+
+      btn.textContent = '▶';
+      butangSemasa = null;
+      return;
+    }
+
+    /* Reset semua butang lain jadi ▶ */
+    document.querySelectorAll('button,div,span').forEach(b=>{
+      if(b.textContent.trim() === '⏸' || b.textContent.trim() === '❚❚'){
+        b.textContent = '▶';
+      }
+    });
+
+    /* Butang yang ditekan tukar jadi pause */
+    btn.textContent = '⏸';
+    butangSemasa = btn;
+
+  }, true); /* true = tangkap dulu sebelum kod lama */
+
+  /* Bila lagu habis sendiri, ikon balik ▶ */
+  document.addEventListener('ended', function(){
+    if(butangSemasa){
+      butangSemasa.textContent = '▶';
+      butangSemasa = null;
+    }
+  }, true);
+})();
