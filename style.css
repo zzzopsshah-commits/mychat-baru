@@ -253,17 +253,3 @@ transition:background-color 600000s 0s,color 600000s 0s}
   height:56px !important;
   border-radius:50% !important;
 }
-
-#siaranBaru button *,
-.siaran-baru button *,
-.modal button *,
-.sheet button *{
-  opacity:1 !important;
-  color:#fff !important;
-  fill:#fff !important;
-  stroke:#fff !important;
-  filter:drop-shadow(0 2px 6px #000) !important;
-  font-size:28px !important;
-  width:30px !important;
-  height:30px !important;
-}
