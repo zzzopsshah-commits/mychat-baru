@@ -1496,3 +1496,9 @@ document.head.appendChild(st);
     }
   }, true);
 })();
+/* BUANG HIJAU TEKAN */
+;(function(){
+const s=document.createElement("style");
+s.textContent="*{-webkit-tap-highlight-color:transparent}button{outline:none}";
+document.head.appendChild(s);
+})();
